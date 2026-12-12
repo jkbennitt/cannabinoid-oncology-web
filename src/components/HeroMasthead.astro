@@ -1,0 +1,84 @@
+---
+import { LINKS } from '../data/science';
+---
+
+<section
+  id="masthead"
+  aria-labelledby="hero-heading"
+  class="border-b border-[#111214]/12 bg-[#f5f4ef]"
+>
+  <div class="mx-auto max-w-[1400px] px-5 pt-10 pb-10 sm:px-8 sm:pt-14 sm:pb-12">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#111214]/12 pb-4 font-mono text-[11px] text-[#52555c]">
+      <span>OPEN-SCIENCE COMPUTATIONAL PHARMACOLOGY · EVIDENCE_TIER: IN_SILICO</span>
+      <span>APACHE-2.0 CODE · CC-BY 4.0 DATA · LAUNCH KIT 2026-12-12</span>
+    </div>
+
+    <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7">
+        <h1
+          id="hero-heading"
+          class="text-4xl font-semibold tracking-[-0.03em] text-[#111214] sm:text-5xl lg:text-[3.75rem] lg:leading-[1.03]"
+        >
+          Open structural biology for cannabinoid oncology.
+        </h1>
+        <p class="font-journal-serif mt-5 max-w-2xl text-lg leading-relaxed text-[#2c2f36] sm:text-xl">
+          Donate CPU docking or free Colab/Kaggle GPU cycles to systematically map CB2-selective
+          ligands against human oncology targets—enforcing strict receptor specificity,
+          DDI/immunotherapy safety checks, and reproducible Rust provenance before wet-lab testing.
+        </p>
+      </div>
+
+      <div class="lg:col-span-5 lg:pb-1">
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href="#donate-compute"
+            class="inline-flex items-center gap-2 bg-[#1d4ed8] px-5 py-3 font-mono text-xs font-medium text-white transition-colors hover:bg-[#1e40af] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
+          >
+            <span>Donate Compute</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href={LINKS.launchKit}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 border border-[#111214]/25 bg-white/60 px-4 py-3 font-mono text-xs text-[#111214] transition-colors hover:border-[#111214] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
+          >
+            launch-kit-2026-12-12 ↗
+          </a>
+          <a
+            href={LINKS.quickstart}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2 py-2 font-mono text-xs text-[#4a4d54] underline decoration-[#111214]/30 underline-offset-4 transition-colors hover:text-[#111214] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
+          >
+            5-Min Quickstart ↗
+          </a>
+        </div>
+
+        <p class="mt-4 border-l-2 border-[#c2410c] pl-3 font-mono text-[11px] leading-relaxed text-[#4a4d54]">
+          Research &amp; preclinical hypothesis generation only (<code class="text-[#111214]">in_silico</code>).
+          Direct antitumor mechanisms stay separate from supportive care; not medical advice or treatment guidance.
+        </p>
+      </div>
+    </div>
+
+    <dl class="mt-10 grid grid-cols-2 border-t border-l border-[#111214]/12 sm:grid-cols-4">
+      <div class="border-r border-b border-[#111214]/12 bg-white/40 px-4 py-4 sm:border-b-0 sm:px-5">
+        <dt class="font-mono text-[11px] text-[#52555c]">GATED FUNNEL</dt>
+        <dd class="mt-1 text-xl font-semibold tracking-tight text-[#111214] tabular-nums">6 Phases · 3 Gates</dd>
+      </div>
+      <div class="border-r border-b border-[#111214]/12 bg-white/40 px-4 py-4 sm:border-b-0 sm:px-5">
+        <dt class="font-mono text-[11px] text-[#52555c]">VOLUNTEER WORKLOAD</dt>
+        <dd class="mt-1 text-xl font-semibold tracking-tight text-[#111214] tabular-nums">8 Shards · 469 Tasks</dd>
+      </div>
+      <div class="border-r border-[#111214]/12 bg-white/40 px-4 py-4 sm:px-5">
+        <dt class="font-mono text-[11px] text-[#52555c]">RELEASE MATRIX</dt>
+        <dd class="mt-1 text-xl font-semibold tracking-tight text-[#111214] tabular-nums">5 Prebuilt OS Targets</dd>
+      </div>
+      <div class="border-r border-[#111214]/12 bg-white/40 px-4 py-4 sm:px-5">
+        <dt class="font-mono text-[11px] text-[#52555c]">CPU DOCKING STACK</dt>
+        <dd class="mt-1 text-xl font-semibold tracking-tight text-[#1d4ed8]">Zero Python Required</dd>
+      </div>
+    </dl>
+  </div>
+</section>

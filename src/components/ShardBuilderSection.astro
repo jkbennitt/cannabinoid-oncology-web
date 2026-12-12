@@ -1,0 +1,231 @@
+---
+import { HARDWARE_TARGETS, LINKS, SHARD_MANIFESTS } from '../data/science';
+---
+
+<section
+  id="donate-compute"
+  aria-labelledby="donate-heading"
+  class="border-b border-[#111214]/12 bg-[#f5f4ef] py-16 sm:py-24"
+>
+  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-6 border-b border-[#111214]/12 pb-6">
+      <div class="max-w-3xl">
+        <p class="font-mono text-[11px] tracking-[0.08em] text-[#1d4ed8] uppercase">
+          Donate Compute · Zero-Build Quickstart
+        </p>
+        <h2 id="donate-heading" class="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[#111214] sm:text-4xl">
+          Configure and run a Phase 5 compute shard in 3 steps.
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#4a4d54] sm:text-base">
+          Select your hardware and a canonical shard manifest below. CPU bundles include both the pure-Rust
+          <code class="text-[#111214]">cannabis-onc</code> coordinator and SHA-256-verified C++
+          <code class="text-[#111214]">AutoDock Vina 1.2.7</code> (<code class="text-[#111214]">Apache-2.0</code>).
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <a
+          href={LINKS.launchKit}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 bg-[#1d4ed8] px-4 py-2.5 font-mono text-xs font-medium text-white transition-colors hover:bg-[#1e40af] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
+        >
+          Release Archive + SHA-256SUMS ↗
+        </a>
+        <a
+          href={LINKS.contributing}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center border border-[#111214]/25 bg-white/60 px-4 py-2.5 font-mono text-xs text-[#111214] transition-colors hover:border-[#111214] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d4ed8]"
+        >
+          CONTRIBUTING.md ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-8 border border-[#111214]/15 bg-white/75">
+      <div class="grid gap-6 border-b border-[#111214]/12 p-5 sm:p-6 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <span class="block font-mono text-[11px] font-medium text-[#52555c] uppercase">
+            1. Select Hardware Target
+          </span>
+          <div class="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Select hardware target">
+            {HARDWARE_TARGETS.map((hw, idx) => (
+              <button
+                type="button"
+                data-hw-btn={hw.id}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class:list={[
+                  'hw-btn border px-3 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-[#1d4ed8]',
+                  idx === 0
+                    ? 'border-[#1d4ed8] bg-[#1d4ed8] text-white'
+                    : 'border-[#111214]/20 bg-[#f5f4ef] text-[#2c2f36] hover:border-[#111214]/50',
+                ]}
+              >
+                {hw.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="lg:col-span-4">
+          <label for="shard-select" class="block font-mono text-[11px] font-medium text-[#52555c] uppercase">
+            2. Select Shard Manifest
+          </label>
+          <select
+            id="shard-select"
+            class="mt-2.5 w-full border border-[#111214]/25 bg-[#f5f4ef] px-3 py-2 font-mono text-xs text-[#111214] focus-visible:outline-2 focus-visible:outline-[#1d4ed8]"
+          >
+            {SHARD_MANIFESTS.map((m) => (
+              <option value={m.file}>
+                {m.file} ({m.tasks} {m.tasks === 1 ? 'task' : 'tasks'} · {m.runtime})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label for="handle-input" class="block font-mono text-[11px] font-medium text-[#52555c] uppercase">
+            3. GitHub Handle
+          </label>
+          <input
+            id="handle-input"
+            type="text"
+            value="YOURHANDLE"
+            maxlength="39"
+            spellcheck="false"
+            class="mt-2.5 w-full border border-[#111214]/25 bg-[#f5f4ef] px-3 py-2 font-mono text-xs text-[#111214] focus-visible:outline-2 focus-visible:outline-[#1d4ed8]"
+          />
+        </div>
+      </div>
+
+      <div id="cpu-steps-grid" class="grid divide-y divide-[#111214]/12 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+        <article class="flex min-w-0 flex-col p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-semibold text-[#1d4ed8]">STEP 01 · DOWNLOAD &amp; VERIFY</span>
+            <button
+              type="button"
+              data-copy-target="cmd-step1"
+              class="copy-btn border border-[#111214]/20 px-2.5 py-1 font-mono text-[11px] text-[#2c2f36] transition-colors hover:border-[#111214] focus-visible:outline-2 focus-visible:outline-[#1d4ed8]"
+            >
+              Copy
+            </button>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-[#4a4d54]">
+            Download <code id="cmd-archive-name" class="text-[#111214]">{HARDWARE_TARGETS[0].archive}</code> and
+            <code class="text-[#111214]">SHA-256SUMS</code> from <code class="text-[#111214]">launch-kit-2026-12-12</code>.
+          </p>
+          <pre class="mt-4 flex-1 overflow-x-auto border border-[#111214]/12 bg-[#0b0d12] p-3.5 font-mono text-[11px] leading-relaxed text-[#e2e8f0]"><code id="cmd-step1">{HARDWARE_TARGETS[0].verifyCmd}</code></pre>
+        </article>
+
+        <article class="flex min-w-0 flex-col p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-semibold text-[#1d4ed8]">STEP 02 · RUN SHARD</span>
+            <button
+              type="button"
+              data-copy-target="cmd-step2"
+              class="copy-btn border border-[#111214]/20 px-2.5 py-1 font-mono text-[11px] text-[#2c2f36] transition-colors hover:border-[#111214] focus-visible:outline-2 focus-visible:outline-[#1d4ed8]"
+            >
+              Copy
+            </button>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-[#4a4d54]">
+            Check open PRs before large shards so work is not duplicated. Expected output ends with <code class="text-[#111214]">SHARD_RUN_OK</code>.
+          </p>
+          <pre class="mt-4 flex-1 overflow-x-auto border border-[#111214]/12 bg-[#0b0d12] p-3.5 font-mono text-[11px] leading-relaxed text-[#e2e8f0]"><code id="cmd-step2">git clone --depth 1 https://github.com/jkbennitt/cannabinoid-oncology-research.git
+cd cannabinoid-oncology-research
+./cannabis-onc shard doctor
+./cannabis-onc shard run \
+  --manifest data/manifests/shards/example_shard.json \
+  --output-dir data/submissions/shards/example_shard_0001/$(date -u +%Y%m%d)_YOURHANDLE_cpu</code></pre>
+        </article>
+
+        <article class="flex min-w-0 flex-col p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-semibold text-[#1d4ed8]">STEP 03 · VERIFY &amp; OPEN PR</span>
+            <button
+              type="button"
+              data-copy-target="cmd-step3"
+              class="copy-btn border border-[#111214]/20 px-2.5 py-1 font-mono text-[11px] text-[#2c2f36] transition-colors hover:border-[#111214] focus-visible:outline-2 focus-visible:outline-[#1d4ed8]"
+            >
+              Copy
+            </button>
+          </div>
+          <p class="mt-2 text-xs leading-relaxed text-[#4a4d54]">
+            Confirm <code class="text-[#111214]">SHARD_RESULTS_VERIFIED</code>, commit strictly under
+            <code class="text-[#111214]">data/submissions/shards/</code>, and open a PR using the shard template.
+          </p>
+          <pre class="mt-4 flex-1 overflow-x-auto border border-[#111214]/12 bg-[#0b0d12] p-3.5 font-mono text-[11px] leading-relaxed text-[#e2e8f0]"><code id="cmd-step3">./cannabis-onc verify-shard-results \
+  --bundle data/submissions/shards/example_shard_0001/$(date -u +%Y%m%d)_YOURHANDLE_cpu/result_bundle.json</code></pre>
+        </article>
+      </div>
+
+      <div id="gpu-steps-panel" class="hidden border-t border-[#111214]/12 bg-[#eceae2]/50 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-6">
+          <div class="max-w-3xl">
+            <span class="font-mono text-xs font-semibold text-[#c2410c] uppercase">
+              GPU Track · Free Google Colab / Kaggle (T4 / L4 / A100)
+            </span>
+            <h3 class="mt-2 text-lg font-semibold text-[#111214]">
+              Run Boltz-2 (MIT) co-folding or OpenMM + OpenFF Sage MD in your browser
+            </h3>
+            <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-[#2c2f36]">
+              <li>Open <code class="text-[#111214]">notebooks/colab/run_gpu_shard.ipynb</code> with a GPU runtime.</li>
+              <li>Set <code class="text-[#111214]">SHARD_MANIFEST</code> to <code id="gpu-manifest-name" class="text-[#111214]">phase5_boltz2_all46.json</code> or <code class="text-[#111214]">phase5_openmm_popc.json</code> and your GitHub handle.</li>
+              <li>Run Cells 1–5 (~15–30 min), extract <code class="text-[#111214]">shard_submission.zip</code> into <code class="text-[#111214]">data/submissions/shards/</code>, and open a PR.</li>
+            </ol>
+          </div>
+          <a
+            href={LINKS.colabNotebook}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="shrink-0 bg-[#c2410c] px-4 py-3 font-mono text-xs font-medium text-white transition-colors hover:bg-[#9a3412] focus-visible:outline-2 focus-visible:outline-[#c2410c]"
+          >
+            Open run_gpu_shard.ipynb ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t border-[#111214]/12 px-5 py-2.5 font-mono text-[11px] text-[#52555c]">
+        <span id="copy-feedback" aria-live="polite" class="text-[#1d4ed8]"></span>
+        <span>Docs: <a href={LINKS.reproducibility} target="_blank" rel="noopener noreferrer" class="underline hover:text-[#111214]">RELEASE_REPRODUCIBILITY.md ↗</a></span>
+      </div>
+    </div>
+
+    <div class="mt-10">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
+        <h3 class="font-mono text-xs font-semibold tracking-[0.06em] text-[#111214] uppercase">
+          Committed Phase 5 Shard Manifests (8 Files · 469 Total Tasks)
+        </h3>
+        <span class="font-mono text-[11px] text-[#52555c]">
+          Architectural flow: Manifest SHA-256 → Volunteer CPU/GPU → BLAKE3 Bundle PR · Not live telemetry
+        </span>
+      </div>
+
+      <div class="max-w-full overflow-x-auto border border-[#111214]/15 bg-white/75">
+        <table class="w-full min-w-[640px] border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-[#111214]/12 bg-[#eceae2]/70 font-mono text-[11px] text-[#4a4d54] uppercase">
+              <th class="px-4 py-3 font-medium">Shard Manifest</th>
+              <th class="px-4 py-3 font-medium">Compute Track</th>
+              <th class="px-4 py-3 font-medium">Engine</th>
+              <th class="px-4 py-3 text-right font-medium">Tasks</th>
+              <th class="px-4 py-3 text-right font-medium">Est. Time</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#111214]/10 tabular-nums">
+            {SHARD_MANIFESTS.map((m) => (
+              <tr class="transition-colors hover:bg-[#eceae2]/40">
+                <td class="px-4 py-2.5 font-mono text-xs text-[#111214]">{m.file}</td>
+                <td class="px-4 py-2.5 text-xs text-[#2c2f36] sm:text-sm">{m.track}</td>
+                <td class="px-4 py-2.5 font-mono text-xs text-[#52555c]">{m.engine}</td>
+                <td class="px-4 py-2.5 text-right font-mono text-xs font-medium text-[#111214]">{m.tasks}</td>
+                <td class="px-4 py-2.5 text-right font-mono text-xs text-[#1d4ed8]">{m.runtime}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

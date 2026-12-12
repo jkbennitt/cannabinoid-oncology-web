@@ -1,0 +1,99 @@
+---
+import { LINKS } from '../data/science';
+---
+
+<section
+  id="trust"
+  aria-labelledby="trust-heading"
+  class="border-b border-[#111214]/12 bg-[#eceae2]/55 py-16 sm:py-24"
+>
+  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+    <div class="max-w-3xl">
+      <p class="font-mono text-[11px] tracking-[0.08em] text-[#c2410c] uppercase">
+        Honest Trust Posture
+      </p>
+      <h2 id="trust-heading" class="mt-2 text-3xl font-semibold tracking-[-0.025em] text-[#111214] sm:text-5xl">
+        Green CI &ne; independently reproduced.
+      </h2>
+      <p class="font-journal-serif mt-4 text-lg leading-relaxed text-[#2c2f36]">
+        Volunteer compute submissions in v1 are maintainer-validated by deterministic CI and manual review,
+        <strong class="font-semibold text-[#111214]">not yet independently reproduced across machines</strong>.
+        Multi-volunteer consensus and cryptographic contributor attestations belong to a deliberately deferred Phase 7 trust layer.
+      </p>
+    </div>
+
+    <div class="mt-10 grid border border-[#111214]/15 bg-white lg:grid-cols-2 lg:divide-x lg:divide-[#111214]/12">
+      <article class="reveal-card p-6 sm:p-8">
+        <div class="flex items-center justify-between border-b border-[#111214]/12 pb-3">
+          <h3 class="text-lg font-semibold text-[#111214]">v1 Today: CI + Maintainer-Gated</h3>
+          <span class="bg-[#1d4ed8] px-2 py-0.5 font-mono text-[10px] font-medium text-white uppercase">
+            Active
+          </span>
+        </div>
+        <ul class="mt-5 space-y-3.5 text-sm leading-relaxed text-[#2c2f36]">
+          <li>
+            <strong class="block font-mono text-xs text-[#111214] uppercase">Cryptographic &amp; Schema Checks</strong>
+            <span class="mt-1 block text-xs text-[#4a4d54] sm:text-sm">
+              <code class="text-[#111214]">verify-shard-results</code> enforces manifest SHA-256 matching, per-task input hashes,
+              pinned binary/weight SHA-256 digests, canonical docking boxes, BLAKE3 bundle sealing, and stochastic bounds.
+            </span>
+          </li>
+          <li>
+            <strong class="block font-mono text-xs text-[#111214] uppercase">Immutable Curated &amp; Gate Isolation</strong>
+            <span class="mt-1 block text-xs text-[#4a4d54] sm:text-sm">
+              Volunteer PRs are blocked from modifying <code class="text-[#111214]">data/curated/**</code>,
+              <code class="text-[#111214]">dossiers/**</code>, <code class="text-[#111214]">docs/gate_decisions/**</code>,
+              or Gate scoring weights (<code class="text-[#111214]">gpr55_scoring_weight = 0.0</code>).
+            </span>
+          </li>
+          <li>
+            <strong class="block font-mono text-xs text-[#111214] uppercase">Human Merge Gate</strong>
+            <span class="mt-1 block text-xs text-[#4a4d54] sm:text-sm">
+              Every submission arrives via Pull Request and is reviewed and merged solely by
+              <code class="text-[#111214]">@jkbennitt</code>.
+            </span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="reveal-card border-t border-[#111214]/12 p-6 sm:p-8 lg:border-t-0">
+        <div class="flex items-center justify-between border-b border-[#111214]/12 pb-3">
+          <h3 class="text-lg font-semibold text-[#111214]">Deferred to Phase 7 Trust Roadmap</h3>
+          <span class="bg-[#c2410c] px-2 py-0.5 font-mono text-[10px] font-medium text-white uppercase">
+            Deferred
+          </span>
+        </div>
+        <ul class="mt-5 space-y-3.5 text-sm leading-relaxed text-[#2c2f36]">
+          <li>
+            <strong class="block font-mono text-xs text-[#c2410c] uppercase">Redundant Multi-Volunteer Quorum</strong>
+            <span class="mt-1 block text-xs text-[#4a4d54] sm:text-sm">
+              Dispatching identical shards to multiple independent volunteers and verifying pose/energy consensus automatically.
+            </span>
+          </li>
+          <li>
+            <strong class="block font-mono text-xs text-[#c2410c] uppercase">Cross-Hardware Drift Calibration</strong>
+            <span class="mt-1 block text-xs text-[#4a4d54] sm:text-sm">
+              Quantifying IEEE-754 / <code class="text-[#111214]">libm</code> / CUDA variance across x86_64, aarch64, Apple Silicon, and diverse NVIDIA GPUs.
+            </span>
+          </li>
+          <li>
+            <strong class="block font-mono text-xs text-[#c2410c] uppercase">OIDC / Sigstore Attestations &amp; Leasing</strong>
+            <span class="mt-1 block text-xs text-[#4a4d54] sm:text-sm">
+              Hardware/CI-backed contributor signing and automated shard claim locking.
+            </span>
+          </li>
+        </ul>
+        <div class="mt-5 border-t border-[#111214]/10 pt-3.5">
+          <a
+            href={LINKS.phase7Trust}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono text-xs font-medium text-[#c2410c] underline decoration-[#c2410c]/40 underline-offset-4 hover:text-[#111214] focus-visible:outline-2 focus-visible:outline-[#c2410c]"
+          >
+            Read docs/PHASE7_TRUST_MODEL.md ↗
+          </a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

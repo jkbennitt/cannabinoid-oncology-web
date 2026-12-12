@@ -1,0 +1,155 @@
+---
+import { LINKS, PIPELINE_STEPS } from '../data/science';
+---
+
+<section
+  id="pipeline"
+  aria-labelledby="figure3-heading"
+  class="border-b border-[#111214]/12 bg-[#f5f4ef] py-16 sm:py-24"
+>
+  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-6 border-b border-[#111214]/12 pb-6">
+      <div class="max-w-3xl">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-[#111214] px-2 py-0.5 font-mono text-[11px] font-medium text-[#f5f4ef]">
+            FIGURE 3
+          </span>
+          <span class="font-mono text-[11px] text-[#52555c] uppercase">
+            6-Phase Blueprint · Quantitative Go/No-Go Attrition
+          </span>
+        </div>
+        <h2 id="figure3-heading" class="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#111214] sm:text-4xl">
+          Falsifiable gates separating pharmacology from high-µM lysis.
+        </h2>
+      </div>
+      <a
+        href={LINKS.researchPlan}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="border border-[#111214]/25 bg-white/60 px-4 py-2 font-mono text-xs text-[#111214] transition-colors hover:border-[#111214] focus-visible:outline-2 focus-visible:outline-[#1d4ed8]"
+      >
+        docs/RESEARCH_PLAN.md ↗
+      </a>
+    </div>
+
+    <dl class="mt-8 grid grid-cols-2 border border-[#111214]/15 bg-white/75 sm:grid-cols-5 sm:divide-x sm:divide-[#111214]/12">
+      <div class="border-b border-r border-[#111214]/12 p-4 sm:border-r-0 sm:border-b-0">
+        <dt class="font-mono text-[10px] text-[#52555c]">PHASE 3 CORPUS</dt>
+        <dd class="mt-1 text-lg font-semibold text-[#111214] tabular-nums">31 + 2,113 ChEMBL</dd>
+      </div>
+      <div class="border-b border-[#111214]/12 p-4 sm:border-b-0">
+        <dt class="font-mono text-[10px] text-[#c2410c]">GATE 2 REJECTED</dt>
+        <dd class="mt-1 text-lg font-semibold text-[#c2410c] tabular-nums">6/6 High-µM Assays</dd>
+      </div>
+      <div class="border-b border-r border-[#111214]/12 p-4 sm:border-r-0 sm:border-b-0">
+        <dt class="font-mono text-[10px] text-[#52555c]">PHASE 4 SHORTLIST</dt>
+        <dd class="mt-1 text-lg font-semibold text-[#111214] tabular-nums">46 Candidates</dd>
+      </div>
+      <div class="border-b border-[#111214]/12 p-4 sm:border-b-0">
+        <dt class="font-mono text-[10px] text-[#52555c]">PHASE 5 STRAIN PASS</dt>
+        <dd class="mt-1 text-lg font-semibold text-[#111214] tabular-nums">42/46 Qualified</dd>
+      </div>
+      <div class="col-span-2 p-4 sm:col-span-1">
+        <dt class="font-mono text-[10px] text-[#1d4ed8]">GATE 3 ELIGIBLE</dt>
+        <dd class="mt-1 text-lg font-semibold text-[#1d4ed8] tabular-nums">3/15 → 2 Picks</dd>
+      </div>
+    </dl>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-5">
+        <div class="space-y-6 lg:sticky lg:top-20">
+          <figure class="border border-[#111214]/20 bg-[#0b0d12] text-[#eef1f6]">
+            <img
+              src="/images/cb2-6pt0-pymol-plate.webp"
+              alt="PyMOL ray-traced optical plate of human CB2 receptor (PDB 6PT0) showing Cryo-Cobalt pocket lining, Vermilion selectivity drivers I110/L182/V261, and docked Gate 3 CNS lead vcan_05934."
+              width="1000"
+              height="750"
+              loading="lazy"
+              class="aspect-[4/3] w-full object-cover"
+            />
+            <figcaption class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-4 py-3 font-mono text-[11px] text-[#cbd5e1]">
+              <span>PyMOL Ray-Trace · PDB 6PT0 + vcan_05934</span>
+              <span class="text-[#f97316]">Vermilion: I110 · L182 · V261</span>
+            </figcaption>
+          </figure>
+
+          <div class="border border-[#111214]/15 bg-white/75 p-5">
+            <h3 class="font-mono text-xs font-semibold text-[#111214] uppercase">
+              Mandatory Scope &amp; Endpoint Discipline
+            </h3>
+            <ul class="mt-3 space-y-2 text-xs leading-relaxed text-[#2c2f36]">
+              <li>
+                <strong class="text-[#111214]">Antitumor vs. Supportive Care:</strong> Direct tumor-target hypotheses are isolated from palliative/supportive-care clinical endpoints.
+              </li>
+              <li>
+                <strong class="text-[#111214]">Preclinical vs. Clinical:</strong> All Phase 4–5 models carry <code class="text-[#1d4ed8]">evidence_tier: in_silico</code> and prioritize wet-lab falsification.
+              </li>
+              <li>
+                <strong class="text-[#111214]">Gate 3 Wet-Lab Entry Bar:</strong> <code class="text-[#111214]">vcan_05934</code> (GBM) and <code class="text-[#111214]">vcan_00845</code> (PAAD/BRCA) require cAMP/β-arrestin2 polarity and recombinant CYP/efflux assays before any biological arm.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <ol class="divide-y divide-[#111214]/12 border-t border-b border-[#111214]/12 bg-white/60">
+          {PIPELINE_STEPS.map((step) => (
+            <li
+              class:list={[
+                'reveal-card p-6',
+                step.kind === 'gate' && 'border-l-4 border-l-[#c2410c] bg-[#c2410c]/[0.04]',
+              ]}
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span
+                    class:list={[
+                      'px-2 py-0.5 font-mono text-xs font-semibold uppercase',
+                      step.kind === 'gate'
+                        ? 'bg-[#c2410c] text-white'
+                        : 'bg-[#111214] text-[#f5f4ef]',
+                    ]}
+                  >
+                    {step.code}
+                  </span>
+                  {step.status && (
+                    <span class="font-mono text-xs font-medium text-[#c2410c]">
+                      {step.status}
+                    </span>
+                  )}
+                </div>
+                <span class="font-mono text-[11px] text-[#52555c]">
+                  evidence_tier: {step.tier}
+                </span>
+              </div>
+
+              <h3 class="mt-2.5 text-xl font-semibold text-[#111214]">
+                {step.title}
+              </h3>
+
+              <p class="mt-2 text-sm leading-relaxed text-[#2c2f36]">
+                {step.summary}
+              </p>
+
+              <ul class="mt-3.5 space-y-1 font-mono text-xs text-[#4a4d54]">
+                {step.facts.map((fact) => (
+                  <li class="flex items-start gap-2">
+                    <span
+                      aria-hidden="true"
+                      class:list={[
+                        'mt-1.5 h-1.5 w-1.5 shrink-0',
+                        step.kind === 'gate' ? 'bg-[#c2410c]' : 'bg-[#1d4ed8]',
+                      ]}
+                    ></span>
+                    <span>{fact}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

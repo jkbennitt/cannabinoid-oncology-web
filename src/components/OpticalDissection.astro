@@ -1,0 +1,217 @@
+---
+import { DISSECTION_BEATS, HERO_LIGANDS, RECEPTORS } from '../data/science';
+---
+
+<section
+  id="optical-chamber"
+  aria-labelledby="figure1-heading"
+  class="border-b border-[#111214]/12 bg-[#0b0d12] text-[#eef1f6]"
+>
+  <div id="optical-scroll-track" class="relative mx-auto max-w-[1400px] lg:min-h-[220vh]">
+    <div
+      id="optical-sticky-frame"
+      class="flex flex-col justify-between lg:sticky lg:top-14 lg:h-[calc(100svh-56px)]"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3 sm:px-8">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="bg-[#1d4ed8] px-2 py-0.5 font-mono text-[11px] font-medium text-white">
+            FIGURE 1
+          </span>
+          <h2 id="figure1-heading" class="text-sm font-medium text-[#eef1f6] sm:text-base">
+            Live Rust/WASM Structural Dissection: CB2 (6PT0) vs. CB1 (5XRA) Orthosteric Selectivity
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2 font-mono text-[11px]">
+          <span
+            id="viewer-status-pill"
+            aria-live="polite"
+            class="whitespace-nowrap border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[#cbd5e1]"
+          >
+            Static 6PT0 preview
+          </span>
+        </div>
+      </div>
+
+      <div class="relative grid flex-1 lg:grid-cols-12">
+        <div class="relative z-10 flex flex-col justify-between border-b border-white/10 bg-[#0b0d12]/90 p-5 sm:p-8 lg:col-span-4 lg:border-r lg:border-b-0">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] tracking-[0.08em] text-[#9aa3b2] uppercase">
+                Dissection Sequence
+              </span>
+              <div class="flex items-center gap-1" role="group" aria-label="Jump to dissection beat">
+                {DISSECTION_BEATS.map((beat, i) => (
+                  <button
+                    type="button"
+                    data-beat-btn={String(i)}
+                    aria-pressed={i === 0 ? 'true' : 'false'}
+                    class:list={[
+                      'beat-pill border px-2 py-0.5 font-mono text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6]',
+                      i === 0
+                        ? 'border-[#3b82f6] bg-[#1d4ed8]/30 text-white'
+                        : 'border-white/15 bg-white/[0.03] text-[#9aa3b2] hover:border-white/35 hover:text-white',
+                    ]}
+                  >
+                    {beat.index}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div class="mt-5 space-y-3">
+              {DISSECTION_BEATS.map((beat, i) => (
+                <article
+                  data-beat-card={String(i)}
+                  class:list={[
+                    'beat-card border-l-2 pl-4 transition-all duration-300',
+                    i === 0
+                      ? 'border-[#3b82f6] opacity-100'
+                      : 'border-white/15 opacity-55 hover:opacity-90',
+                  ]}
+                >
+                  <div class="flex items-baseline justify-between gap-2">
+                    <button
+                      type="button"
+                      data-beat-jump={String(i)}
+                      class="text-left text-sm font-semibold text-[#eef1f6] hover:text-[#93c5fd] focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+                    >
+                      <span class="mr-1.5 font-mono text-xs text-[#60a5fa]">{beat.index}</span>
+                      {beat.title}
+                    </button>
+                  </div>
+                  <p class="mt-0.5 font-mono text-[11px] text-[#f97316]">{beat.tag}</p>
+                  <p class="beat-detail mt-1.5 text-xs leading-relaxed text-[#b4bccb]">
+                    {beat.body}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div class="mt-6 border-t border-white/10 pt-4">
+            <div class="flex items-center justify-between font-mono text-[11px] text-[#9aa3b2]">
+              <span>RECEPTOR TOGGLE (LIVE IN RUST/WASM)</span>
+              <span id="receptor-pdb-badge" class="text-[#60a5fa]">PDB 6PT0</span>
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Toggle receptor structure">
+              {RECEPTORS.map((rec, idx) => (
+                <button
+                  type="button"
+                  data-receptor-btn={rec.id}
+                  aria-pressed={idx === 0 ? 'true' : 'false'}
+                  class:list={[
+                    'receptor-pill border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6]',
+                    idx === 0
+                      ? 'border-[#3b82f6] bg-[#1d4ed8]/25 text-white'
+                      : 'border-white/15 bg-white/[0.03] text-[#b4bccb] hover:border-white/35 hover:text-white',
+                  ]}
+                >
+                  <span class="block font-mono text-xs font-semibold">{rec.label}</span>
+                  <span class="block font-mono text-[10px] text-[#9aa3b2]">{rec.drivers}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div id="hero-3d-stage" class="relative min-h-[380px] sm:min-h-[460px] lg:col-span-8 lg:min-h-0" data-active-ligand="bcp">
+          <img
+            id="cb2-fallback-img"
+            src="/images/cb2-6pt0-fallback.webp"
+            alt="Cryo-EM optical render of human CB2 receptor (PDB 6PT0) with silver-white helical ribbons, Cryo-Cobalt selectivity residues I110/L182/V261, dashed <4.5 Å contacts, and docked ligand inside the 22 Å AutoDock Vina box."
+            width="1280"
+            height="800"
+            fetchpriority="high"
+            decoding="async"
+            class="h-full w-full object-cover transition-opacity duration-500"
+          />
+
+          <canvas
+            id="cb2-canvas"
+            role="img"
+            aria-label="Interactive Rust WebAssembly 3D viewer showing CB2 (PDB 6PT0) or CB1 (PDB 5XRA) with live <4.5 Å inter-atomic contacts and 22 Å Vina docking box"
+            class="absolute inset-0 h-full w-full cursor-grab opacity-0 transition-opacity duration-500 active:cursor-grabbing"
+          ></canvas>
+
+          <div class="pointer-events-none absolute top-4 left-4 flex flex-wrap gap-2">
+            <span id="stage-driver-tag" class="bg-[#0b0d12]/80 px-2.5 py-1 font-mono text-[11px] text-[#93c5fd] ring-1 ring-[#3b82f6]/40">
+              CB2 Drivers: I110 · L182 · V261
+            </span>
+            <span class="bg-[#0b0d12]/80 px-2.5 py-1 font-mono text-[11px] text-[#fdba74] ring-1 ring-[#ea580c]/40">
+              Dashed: &lt;4.5 Å Contacts
+            </span>
+          </div>
+
+          <div class="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 bg-[#0b0d12]/80 px-2.5 py-1 font-mono text-[11px] text-[#cbd5e1] ring-1 ring-white/15">
+            <span class="inline-block h-0.5 w-10 bg-[#eef1f6]" aria-hidden="true"></span>
+            <span>22 Å Vina Box · Vendored PDBQT/PDB</span>
+          </div>
+
+          <div class="absolute right-4 bottom-4 flex items-center gap-1.5">
+            <button
+              id="btn-zoom-in"
+              type="button"
+              aria-label="Zoom in 3D structure"
+              class="hidden border border-white/20 bg-[#0b0d12]/85 px-2.5 py-1 font-mono text-xs text-white transition-colors hover:border-[#3b82f6] focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+            >
+              +
+            </button>
+            <button
+              id="btn-zoom-out"
+              type="button"
+              aria-label="Zoom out 3D structure"
+              class="hidden border border-white/20 bg-[#0b0d12]/85 px-2.5 py-1 font-mono text-xs text-white transition-colors hover:border-[#3b82f6] focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+            >
+              −
+            </button>
+            <button
+              id="btn-reset-view"
+              type="button"
+              class="hidden border border-white/20 bg-[#0b0d12]/85 px-2.5 py-1 font-mono text-[11px] text-white transition-colors hover:border-[#3b82f6] focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 bg-[#080a0e] px-5 py-3 sm:px-8">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Select docked ligand structure">
+          {HERO_LIGANDS.map((lig, idx) => (
+            <button
+              type="button"
+              data-ligand-btn={lig.id}
+              data-ligand-receptors={lig.receptors.join(',')}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'ligand-pill flex items-center gap-2 border px-2.5 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6]',
+                lig.receptors.includes('cb2') ? 'inline-flex' : 'hidden',
+                idx === 0
+                  ? 'border-[#3b82f6] bg-[#1d4ed8]/25 text-white'
+                  : 'border-white/15 bg-white/[0.03] text-[#cbd5e1] hover:border-white/35 hover:text-white',
+              ]}
+            >
+              <img src={lig.svgPath} alt="" width="36" height="24" class="h-5 w-8 object-contain" />
+              <span class="font-mono text-[11px]">{lig.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="min-w-0 text-left lg:text-right">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs lg:justify-end">
+            <span id="ligand-subtitle" class="font-medium text-white">
+              {HERO_LIGANDS[0].subtitle}
+            </span>
+            <span id="ligand-metric" class="font-mono text-[11px] text-[#93c5fd]">
+              {HERO_LIGANDS[0].metric}
+            </span>
+          </div>
+          <p id="viewer-parse-stats" class="mt-0.5 min-h-[1rem] font-mono text-[11px] text-[#9aa3b2]">
+            PDB 6PT0 · 298 res · 2,807 atoms · Zero runtime GitHub fetch · Drag to orbit
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
