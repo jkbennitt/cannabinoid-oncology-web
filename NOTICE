@@ -1,0 +1,32 @@
+Cannabinoid–Oncology Discovery — Volunteer Compute Landing Site
+Copyright 2026 Jason Bennitt (jkbennitt) and contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+------------------------------------------------------------------------
+Vendored Structural Data (assets/structures/)
+------------------------------------------------------------------------
+1. Human CB2 Receptor Cryo-EM Structure (PDB ID: 6PT0) & Co-Crystallized
+   Agonist WIN 55,212-2 (WI5):
+   - Upstream Source: RCSB Protein Data Bank (https://www.rcsb.org/structure/6PT0)
+   - License: CC0 1.0 Universal (LICENSES/CC0-1.0.txt)
+   - Prepared PDBQT/PDB coordinates vendored from:
+     https://github.com/jkbennitt/cannabinoid-oncology-research (CC-BY 4.0)
+
+2. Docked Ligand Poses (cb2_bcp_001_out.pdbqt, beta_caryophyllene_input.pdbqt,
+   vcan_05934_docked.pdb):
+   - Source: jkbennitt/cannabinoid-oncology-research
+   - License: Creative Commons Attribution 4.0 International (LICENSES/CC-BY-4.0.txt)
+
+------------------------------------------------------------------------
+Third-Party Software & Font Attributions
+------------------------------------------------------------------------
+- Astro (MIT) — LICENSES/astro_MIT_LICENSE.txt
+- Tailwind CSS (MIT) — LICENSES/tailwindcss_MIT_LICENSE.txt
+- Motion (MIT) — LICENSES/motion_MIT_LICENSE.txt
+- Fontsource Inter, Space Grotesk, JetBrains Mono (SIL OFL 1.1) —
+  LICENSES/fontsource_*_OFL-1.1.txt
+- wgpu (MIT OR Apache-2.0) — LICENSES/wgpu_MIT_LICENSE.txt
+- glam (MIT OR Apache-2.0) — LICENSES/glam_MIT_LICENSE.txt
+- wasm-bindgen (MIT OR Apache-2.0) — LICENSES/wasm_bindgen_MIT_LICENSE.txt
+- bytemuck (Zlib OR Apache-2.0 OR MIT) — LICENSES/bytemuck_ZLIB_LICENSE.txt

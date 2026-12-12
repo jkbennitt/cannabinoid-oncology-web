@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-bindgen-cli and binaryen
+        run: |
+          WBG_VER=$(cargo metadata --format-version=1 --no-deps | python3 -c 'import json,sys; d=json.load(sys.stdin); print([p["version"] for p in d["packages"] if p["name"]=="wasm-bindgen-macro"][0])' 2>/dev/null || true)
+          cargo install --locked wasm-bindgen-cli --version 0.2.130
+          sudo apt-get update && sudo apt-get install -y binaryen
+
+      - name: Run Rust unit tests
+        run: cargo test --workspace --locked
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Build static site + optimized WASM
+        run: npm run build
+
+      - name: Verify Astro types & scientific guardrails
+        run: npm run check

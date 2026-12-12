@@ -1,0 +1,106 @@
+---
+import { LINKS } from '../data/science';
+---
+
+<footer class="bg-[#03050a] py-16 text-sm text-slate-300">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <h2 class="font-display text-lg font-semibold text-white">
+          Licensing &amp; Provenance
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-xs leading-relaxed text-slate-300">
+          <li>
+            <strong class="text-slate-100">Website Source &amp; Rust/WASM Viewer:</strong>{' '}
+            Apache License 2.0 (see <code class="text-cyan-200">LICENSE</code>, <code class="text-cyan-200">NOTICE</code>, and <code class="text-cyan-200">LICENSES/</code>).
+          </li>
+          <li>
+            <strong class="text-slate-100">Science Platform Code &amp; Curated Data:</strong>{' '}
+            <a href={LINKS.codeLicense} target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline underline-offset-4 hover:text-cyan-200">Apache-2.0</a>{' '}
+            (code) and{' '}
+            <a href={LINKS.dataLicense} target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline underline-offset-4 hover:text-cyan-200">CC-BY 4.0</a>{' '}
+            (curated datasets &amp; dossiers).
+          </li>
+          <li>
+            <strong class="text-slate-100">Vendored 3D Structures:</strong>{' '}
+            Human CB2 cryo-EM structure{' '}
+            <a href={LINKS.rcsb6pt0} target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline underline-offset-4 hover:text-cyan-200">RCSB PDB 6PT0</a>{' '}
+            (CC0 1.0) plus prepared receptor/ligand inputs &amp; docked poses from{' '}
+            <code class="text-slate-200">cannabinoid-oncology-research</code> (CC-BY 4.0).
+          </li>
+          <li>
+            <strong class="text-slate-100">Web Dependencies &amp; Fonts:</strong>{' '}
+            Astro, Motion, Tailwind CSS (MIT); <code class="text-slate-200">wgpu</code> / <code class="text-slate-200">glam</code> / <code class="text-slate-200">wasm-bindgen</code> (MIT / Apache-2.0 / Zlib);
+            Space Grotesk, Inter, JetBrains Mono via Fontsource (SIL OFL 1.1).
+          </li>
+        </ul>
+      </div>
+
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-2 lg:col-span-7">
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-wider text-slate-400">
+            Volunteer Compute
+          </h3>
+          <ul class="mt-3.5 space-y-2.5 text-xs">
+            <li>
+              <a href={LINKS.launchKit} target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400">
+                Launch Kit Release (launch-kit-2026-12-12) ↗
+              </a>
+            </li>
+            <li>
+              <a href={LINKS.quickstart} target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400">
+                Volunteer Quickstart (VOLUNTEER_QUICKSTART.md) ↗
+              </a>
+            </li>
+            <li>
+              <a href={LINKS.colabNotebook} target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400">
+                Colab / Kaggle GPU Notebook ↗
+              </a>
+            </li>
+            <li>
+              <a href={LINKS.contributing} target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400">
+                Contributing &amp; PR Rules (CONTRIBUTING.md) ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-wider text-slate-400">
+            Science &amp; Verification
+          </h3>
+          <ul class="mt-3.5 space-y-2.5 text-xs">
+            <li>
+              <a href={LINKS.repo} target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400">
+                GitHub: jkbennitt/cannabinoid-oncology-research ↗
+              </a>
+            </li>
+            <li>
+              <a href={LINKS.researchPlan} target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400">
+                6-Phase Blueprint (RESEARCH_PLAN.md) ↗
+              </a>
+            </li>
+            <li>
+              <a href={LINKS.reproducibility} target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400">
+                Release Reproducibility &amp; SHA-256 Pins ↗
+              </a>
+            </li>
+            <li>
+              <a href={LINKS.phase7Trust} target="_blank" rel="noopener noreferrer" class="hover:text-cyan-300 focus-visible:outline-2 focus-visible:outline-cyan-400">
+                Phase 7 Deferred Trust Model ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-12 border-t border-slate-800/80 pt-6 text-xs leading-relaxed text-slate-400">
+      <p>
+        <strong class="text-slate-200">Research &amp; Preclinical Hypothesis Generation Only:</strong>{' '}
+        All structural renders, docking affinities, and pathway scores on this site represent <code class="text-slate-300">in_silico</code> computational hypotheses.
+        They are not medical advice, clinical guidance, or treatment recommendations.
+      </p>
+    </div>
+  </div>
+</footer>
