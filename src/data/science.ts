@@ -19,6 +19,7 @@ export interface HeroLigand {
   role: string;
   metric: string;
   file: string;
+  svgPath: string;
 }
 
 export const HERO_LIGANDS: HeroLigand[] = [
@@ -27,24 +28,76 @@ export const HERO_LIGANDS: HeroLigand[] = [
     label: 'β-Caryophyllene',
     subtitle: 'Example smoke shard pose (cb2_bcp_001)',
     role: 'Natural CB2-selective terpene benchmark',
-    metric: '-7.841 kcal/mol (AutoDock Vina 1.2.7, seed 42)',
+    metric: '-7.841 kcal/mol · AutoDock Vina 1.2.7 (seed 42)',
     file: 'cb2_bcp_001_out.pdbqt',
+    svgPath: '/images/chem/bcp.svg',
   },
   {
     id: 'wi5',
     label: 'WIN 55,212-2',
-    subtitle: 'Cryo-EM co-structure positive control (6PT0)',
+    subtitle: 'Cryo-EM co-structure positive control (PDB 6PT0)',
     role: 'Orthosteric CB2 agonist reference',
-    metric: '-11.72 kcal/mol · 1.908 Å redock RMSD · Boltz-2 ipTM 0.990',
+    metric: '-11.72 kcal/mol · 1.908 Å redock RMSD · ipTM 0.990',
     file: '6PT0_WI5_ligand.pdb',
+    svgPath: '/images/chem/wi5.svg',
   },
   {
     id: 'vcan_05934',
     label: 'vcan_05934',
-    subtitle: 'Phase 5 docked pose · Gate 3 CNS hypothesis (TCGA-GBM)',
-    role: 'In silico CB2-over-CB1 selective candidate',
-    metric: '-11.69 kcal/mol CB2 vs -9.00 CB1 · Boltz-2 ipTM 0.951',
+    subtitle: 'Phase 5 docked pose · Gate 3 CNS pick (TCGA-GBM)',
+    role: 'In silico CB2-over-CB1 selective hypothesis',
+    metric: '-11.69 kcal/mol CB2 vs -9.00 CB1 · ipTM 0.951',
     file: 'vcan_05934_docked.pdb',
+    svgPath: '/images/chem/vcan_05934.svg',
+  },
+];
+
+export interface SpecimenPlate {
+  id: string;
+  name: string;
+  tag: string;
+  context: string;
+  metric: string;
+  svgPath: string;
+  alt: string;
+}
+
+export const SPECIMEN_PLATES: SpecimenPlate[] = [
+  {
+    id: 'bcp',
+    name: '(E)-β-Caryophyllene',
+    tag: 'Smoke Shard Benchmark',
+    context: 'Natural CB2 terpene · example_shard_0001',
+    metric: '-7.841 kcal/mol (Vina 1.2.7)',
+    svgPath: '/images/chem/bcp.svg',
+    alt: '2D chemical structure of (E)-beta-caryophyllene rendered with RDKit',
+  },
+  {
+    id: 'wi5',
+    name: 'WIN 55,212-2 (WI5)',
+    tag: '6PT0 Positive Control',
+    context: 'Cryo-EM reference · MD contact persistence 94.4%',
+    metric: '-11.72 kcal/mol · 0.844 Å Boltz-2',
+    svgPath: '/images/chem/wi5.svg',
+    alt: '2D chemical structure of WIN 55,212-2 rendered with RDKit',
+  },
+  {
+    id: 'vcan_05934',
+    name: 'vcan_05934',
+    tag: 'Gate 3 CNS Pick · in_silico',
+    context: 'TCGA-GBM · Score 76.23 · Strain 0.08 kcal/mol',
+    metric: '-11.69 CB2 vs -9.00 CB1 kcal/mol',
+    svgPath: '/images/chem/vcan_05934.svg',
+    alt: '2D chemical structure of Gate 3 CNS candidate vcan_05934 rendered with RDKit',
+  },
+  {
+    id: 'vcan_00845',
+    name: 'vcan_00845',
+    tag: 'Gate 3 Peripheral Pick · in_silico',
+    context: 'TCGA-PAAD / BRCA joint · Score 73.82 · MD RMSD 1.659 Å',
+    metric: '-11.48 CB2 vs -7.34 CB1 kcal/mol',
+    svgPath: '/images/chem/vcan_00845.svg',
+    alt: '2D chemical structure of Gate 3 peripheral candidate vcan_00845 rendered with RDKit',
   },
 ];
 

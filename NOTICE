@@ -19,14 +19,16 @@ Vendored Structural Data (assets/structures/)
    - License: Creative Commons Attribution 4.0 International (LICENSES/CC-BY-4.0.txt)
 
 ------------------------------------------------------------------------
-Third-Party Software & Font Attributions
+Third-Party Software, Scientific Renderers & Font Attributions
 ------------------------------------------------------------------------
 - Astro (MIT) — LICENSES/astro_MIT_LICENSE.txt
 - Tailwind CSS (MIT) — LICENSES/tailwindcss_MIT_LICENSE.txt
 - Motion (MIT) — LICENSES/motion_MIT_LICENSE.txt
-- Fontsource Inter, Space Grotesk, JetBrains Mono (SIL OFL 1.1) —
+- Fontsource Instrument Serif, Inter, JetBrains Mono (SIL OFL 1.1) —
   LICENSES/fontsource_*_OFL-1.1.txt
 - wgpu (MIT OR Apache-2.0) — LICENSES/wgpu_MIT_LICENSE.txt
 - glam (MIT OR Apache-2.0) — LICENSES/glam_MIT_LICENSE.txt
 - wasm-bindgen (MIT OR Apache-2.0) — LICENSES/wasm_bindgen_MIT_LICENSE.txt
 - bytemuck (Zlib OR Apache-2.0 OR MIT) — LICENSES/bytemuck_ZLIB_LICENSE.txt
+- RDKit (BSD-3-Clause) — used to render 2D chemical SVGs (LICENSES/rdkit_BSD3_LICENSE.txt)
+- PyMOL Open-Source — used to ray-trace static structural plate (LICENSES/pymol_LICENSE.txt)

@@ -5,114 +5,91 @@ import { SHARD_MANIFESTS } from '../data/science';
 <section
   id="compute-network"
   aria-labelledby="compute-heading"
-  class="border-b border-slate-800/70 py-20 sm:py-24"
+  class="border-b border-white/10 bg-[#0a0a0d] py-20 lg:py-28"
 >
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="flex flex-wrap items-end justify-between gap-4">
+  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-6 border-b border-white/10 pb-8">
       <div class="max-w-3xl">
-        <p class="font-mono text-xs uppercase tracking-widest text-cyan-300">
-          Volunteer Compute Shards
+        <p class="font-mono text-[11px] tracking-[0.14em] text-[#e08e45] uppercase">
+          03 · Volunteer Compute Shards
         </p>
-        <h2 id="compute-heading" class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Deterministic shards fanning out across CPU &amp; free cloud GPU nodes.
+        <h2 id="compute-heading" class="mt-4 font-serif-display text-4xl leading-[1.04] text-[#f4f1ea] sm:text-5xl">
+          Deterministic shards fanning out across CPU and free cloud GPUs.
         </h2>
-        <p class="mt-4 text-base leading-relaxed text-slate-300">
-          Eight committed shard manifests partition 469 Phase 5 docking, co-folding, and molecular dynamics tasks into
-          self-contained work units verified with SHA-256 and sealed with BLAKE3.
+        <p class="mt-4 text-sm leading-relaxed text-[#b7b4ac] sm:text-base">
+          Eight committed manifests partition 469 Phase 5 docking, co-folding, and molecular dynamics tasks
+          into self-contained work units verified with SHA-256 and sealed with BLAKE3.
         </p>
       </div>
-      <span class="rounded-lg border border-slate-700/80 bg-slate-900/80 px-3 py-1.5 font-mono text-[11px] text-slate-300">
-        Schematic diagram · Not a live telemetry dashboard
+      <span class="border border-white/15 px-3 py-1.5 font-mono text-[11px] text-[#9b978e]">
+        Architectural schematic · Not live telemetry
       </span>
     </div>
 
-    <div class="glass-panel reveal-card mt-10 overflow-hidden rounded-2xl p-4 sm:p-6">
-      <svg
-        viewBox="0 0 960 320"
-        role="img"
-        aria-label="Architectural schematic of the v1 volunteer compute pipeline: 8 SHA-256 manifests fan out to Linux, macOS, Windows CPU nodes running AutoDock Vina 1.2.7 and Google Colab or Kaggle GPU nodes running Boltz-2 and OpenMM, returning BLAKE3-sealed result bundles to GitHub Pull Requests for CI verification and maintainer review."
-        class="h-auto w-full"
-      >
-        <defs>
-          <linearGradient id="node-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0d1b33" />
-            <stop offset="100%" stop-color="#070e1c" />
-          </linearGradient>
-          <linearGradient id="line-cyan" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.7" />
-            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9" />
-          </linearGradient>
-        </defs>
+    <div class="relative mt-10 border border-white/10 bg-[#070709]">
+      <canvas
+        id="shard-field-canvas"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 h-full w-full"
+      ></canvas>
 
-        <path d="M 225 160 C 295 160, 305 56, 370 56" stroke="#1e3a5f" stroke-width="2" fill="none" />
-        <path d="M 225 160 C 295 160, 305 124, 370 124" stroke="#1e3a5f" stroke-width="2" fill="none" />
-        <path d="M 225 160 C 295 160, 305 196, 370 196" stroke="#1e3a5f" stroke-width="2" fill="none" />
-        <path d="M 225 160 C 295 160, 305 264, 370 264" stroke="#3b2f13" stroke-width="2" fill="none" />
+      <div class="relative z-10 grid items-center gap-8 px-6 py-10 md:grid-cols-3 md:px-10 md:py-14">
+        <div class="border border-white/15 bg-[#070709]/92 p-5">
+          <span class="font-mono text-[11px] text-[#e08e45] uppercase">Input Manifests</span>
+          <div class="mt-2 font-serif-display text-3xl text-[#f4f1ea]">8 Shards · 469 Tasks</div>
+          <p class="mt-2 font-mono text-xs text-[#9b978e]">
+            SHA-256 pinned receptors, chiral SMILES &amp; canonical 22 Å boxes
+          </p>
+        </div>
 
-        <path d="M 615 56 C 680 56, 690 160, 745 160" stroke="#1e3a5f" stroke-width="2" fill="none" />
-        <path d="M 615 124 C 680 124, 690 160, 745 160" stroke="#1e3a5f" stroke-width="2" fill="none" />
-        <path d="M 615 196 C 680 196, 690 160, 745 160" stroke="#1e3a5f" stroke-width="2" fill="none" />
-        <path d="M 615 264 C 680 264, 690 160, 745 160" stroke="#3b2f13" stroke-width="2" fill="none" />
+        <div class="space-y-2.5 font-mono text-xs">
+          <div class="flex items-center justify-between border border-white/12 bg-[#070709]/92 px-4 py-2.5">
+            <span class="text-[#f4f1ea]">Linux musl (x86_64 / arm64)</span>
+            <span class="text-[#9b978e]">Vina 1.2.7</span>
+          </div>
+          <div class="flex items-center justify-between border border-white/12 bg-[#070709]/92 px-4 py-2.5">
+            <span class="text-[#f4f1ea]">macOS (arm64 / Intel)</span>
+            <span class="text-[#9b978e]">Zero Python</span>
+          </div>
+          <div class="flex items-center justify-between border border-white/12 bg-[#070709]/92 px-4 py-2.5">
+            <span class="text-[#f4f1ea]">Windows (x86_64 MSVC)</span>
+            <span class="text-[#9b978e]">Static Zip</span>
+          </div>
+          <div class="flex items-center justify-between border border-[#e08e45]/45 bg-[#070709]/92 px-4 py-2.5">
+            <span class="text-[#e08e45]">Colab / Kaggle GPU</span>
+            <span class="text-[#b7b4ac]">Boltz-2 + OpenMM</span>
+          </div>
+        </div>
 
-        <path class="animate-packet" d="M 225 160 C 295 160, 305 56, 370 56" stroke="url(#line-cyan)" stroke-width="2.5" fill="none" />
-        <path class="animate-packet" d="M 225 160 C 295 160, 305 124, 370 124" stroke="url(#line-cyan)" stroke-width="2.5" fill="none" />
-        <path class="animate-packet" d="M 225 160 C 295 160, 305 196, 370 196" stroke="url(#line-cyan)" stroke-width="2.5" fill="none" />
-        <path class="animate-packet" d="M 225 160 C 295 160, 305 264, 370 264" stroke="#f59e0b" stroke-width="2.5" fill="none" />
-
-        <path class="animate-packet" d="M 615 56 C 680 56, 690 160, 745 160" stroke="#38bdf8" stroke-width="2.5" fill="none" />
-        <path class="animate-packet" d="M 615 124 C 680 124, 690 160, 745 160" stroke="#38bdf8" stroke-width="2.5" fill="none" />
-        <path class="animate-packet" d="M 615 196 C 680 196, 690 160, 745 160" stroke="#38bdf8" stroke-width="2.5" fill="none" />
-        <path class="animate-packet" d="M 615 264 C 680 264, 690 160, 745 160" stroke="#f59e0b" stroke-width="2.5" fill="none" />
-
-        <rect x="24" y="96" width="200" height="128" rx="14" fill="url(#node-grad)" stroke="#22d3ee" stroke-opacity="0.55" stroke-width="1.5" />
-        <text x="42" y="126" fill="#67e8f9" font-family="monospace" font-size="11">CANONICAL MANIFESTS</text>
-        <text x="42" y="152" fill="#ffffff" font-family="sans-serif" font-size="15" font-weight="700">8 Shard Files</text>
-        <text x="42" y="174" fill="#cbd5e1" font-family="monospace" font-size="12">469 Total Tasks</text>
-        <text x="42" y="198" fill="#94a3b8" font-family="monospace" font-size="11">SHA-256 Pinned Inputs</text>
-
-        <rect x="370" y="28" width="245" height="54" rx="12" fill="url(#node-grad)" stroke="#38bdf8" stroke-opacity="0.45" />
-        <text x="388" y="51" fill="#e2e8f0" font-family="sans-serif" font-size="13" font-weight="600">Linux musl (x86_64 / arm64)</text>
-        <text x="388" y="69" fill="#67e8f9" font-family="monospace" font-size="11">Rust + AutoDock Vina 1.2.7</text>
-
-        <rect x="370" y="96" width="245" height="54" rx="12" fill="url(#node-grad)" stroke="#38bdf8" stroke-opacity="0.45" />
-        <text x="388" y="119" fill="#e2e8f0" font-family="sans-serif" font-size="13" font-weight="600">macOS (Apple Silicon / Intel)</text>
-        <text x="388" y="137" fill="#67e8f9" font-family="monospace" font-size="11">Zero Python · ~1–15 min/shard</text>
-
-        <rect x="370" y="168" width="245" height="54" rx="12" fill="url(#node-grad)" stroke="#38bdf8" stroke-opacity="0.45" />
-        <text x="388" y="191" fill="#e2e8f0" font-family="sans-serif" font-size="13" font-weight="600">Windows (x86_64 MSVC)</text>
-        <text x="388" y="209" fill="#67e8f9" font-family="monospace" font-size="11">Static Binary + SHA-256SUMS</text>
-
-        <rect x="370" y="236" width="245" height="56" rx="12" fill="url(#node-grad)" stroke="#f59e0b" stroke-opacity="0.55" />
-        <text x="388" y="260" fill="#fde68a" font-family="sans-serif" font-size="13" font-weight="600">Colab / Kaggle GPU</text>
-        <text x="388" y="278" fill="#fcd34d" font-family="monospace" font-size="11">Boltz-2 (MIT) + OpenMM Sage</text>
-
-        <rect x="745" y="96" width="192" height="128" rx="14" fill="url(#node-grad)" stroke="#34d399" stroke-opacity="0.55" stroke-width="1.5" />
-        <text x="763" y="126" fill="#6ee7b7" font-family="monospace" font-size="11">PR CI + MAINTAINER</text>
-        <text x="763" y="152" fill="#ffffff" font-family="sans-serif" font-size="15" font-weight="700">result_bundle.json</text>
-        <text x="763" y="174" fill="#cbd5e1" font-family="monospace" font-size="11">verify-shard-results</text>
-        <text x="763" y="198" fill="#94a3b8" font-family="monospace" font-size="11">@jkbennitt Merge Gate</text>
-      </svg>
+        <div class="border border-white/15 bg-[#070709]/92 p-5">
+          <span class="font-mono text-[11px] text-[#e08e45] uppercase">PR Gatekeeper</span>
+          <div class="mt-2 font-serif-display text-3xl text-[#f4f1ea]">result_bundle.json</div>
+          <p class="mt-2 font-mono text-xs text-[#9b978e]">
+            BLAKE3 sealed · verify-shard-results · @jkbennitt merge gate
+          </p>
+        </div>
+      </div>
     </div>
 
-    <div class="glass-panel mt-6 max-w-full overflow-x-auto rounded-2xl">
+    <div class="mt-8 max-w-full overflow-x-auto border border-white/10 bg-[#070709]">
       <table class="w-full min-w-[640px] border-collapse text-left text-sm">
         <thead>
-          <tr class="border-b border-slate-800 bg-slate-950/60 font-mono text-xs uppercase tracking-wider text-slate-300">
-            <th class="px-5 py-3.5">Shard Manifest</th>
-            <th class="px-5 py-3.5">Compute Track</th>
-            <th class="px-5 py-3.5">Engine</th>
-            <th class="px-5 py-3.5 text-right">Tasks</th>
-            <th class="px-5 py-3.5 text-right">Est. Time</th>
+          <tr class="border-b border-white/10 font-mono text-[11px] tracking-[0.08em] text-[#88857d] uppercase">
+            <th class="px-5 py-3.5 font-normal">Shard Manifest</th>
+            <th class="px-5 py-3.5 font-normal">Compute Track</th>
+            <th class="px-5 py-3.5 font-normal">Engine</th>
+            <th class="px-5 py-3.5 text-right font-normal">Tasks</th>
+            <th class="px-5 py-3.5 text-right font-normal">Est. Time</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-800/70">
+        <tbody class="divide-y divide-white/8 tabular-nums">
           {SHARD_MANIFESTS.map((m) => (
-            <tr class="transition-colors hover:bg-slate-900/50">
-              <td class="px-5 py-3 font-mono text-xs text-cyan-200">{m.file}</td>
-              <td class="px-5 py-3 text-slate-200">{m.track}</td>
-              <td class="px-5 py-3 font-mono text-xs text-slate-300">{m.engine}</td>
-              <td class="px-5 py-3 text-right font-mono text-slate-100">{m.tasks}</td>
-              <td class="px-5 py-3 text-right font-mono text-xs text-slate-300">{m.runtime}</td>
+            <tr class="transition-colors hover:bg-white/[0.02]">
+              <td class="px-5 py-3 font-mono text-xs text-[#f4f1ea]">{m.file}</td>
+              <td class="px-5 py-3 text-xs text-[#b7b4ac] sm:text-sm">{m.track}</td>
+              <td class="px-5 py-3 font-mono text-xs text-[#9b978e]">{m.engine}</td>
+              <td class="px-5 py-3 text-right font-mono text-xs text-[#f4f1ea]">{m.tasks}</td>
+              <td class="px-5 py-3 text-right font-mono text-xs text-[#e08e45]">{m.runtime}</td>
             </tr>
           ))}
         </tbody>

@@ -7,7 +7,7 @@ if (!reducedMotion) {
   const pipelineSection = document.getElementById('pipeline');
 
   if (progressBar && pipelineSection) {
-    scroll(animate(progressBar, { scaleY: [0, 1] }, { ease: 'linear' }), {
+    scroll(animate(progressBar, { scaleX: [0, 1] }, { ease: 'linear' }), {
       target: pipelineSection,
       offset: ['start 75%', 'end 80%'],
     });
@@ -20,8 +20,8 @@ if (!reducedMotion) {
       () => {
         animate(
           card,
-          { opacity: [0.35, 1], y: [18, 0] },
-          { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+          { opacity: [0.45, 1], y: [14, 0] },
+          { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
         );
       },
       { amount: 0.12 },

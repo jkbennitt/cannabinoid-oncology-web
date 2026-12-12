@@ -7,20 +7,20 @@ const osKeys = Object.keys(OS_COMMANDS) as Array<keyof typeof OS_COMMANDS>;
 <section
   id="quickstart"
   aria-labelledby="quickstart-heading"
-  class="border-b border-slate-800/70 py-20 sm:py-24"
+  class="border-b border-white/10 bg-[#070709] py-20 lg:py-28"
 >
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
     <div class="flex flex-wrap items-end justify-between gap-6">
       <div class="max-w-3xl">
-        <p class="font-mono text-xs uppercase tracking-widest text-cyan-300">
-          Donate Your Compute
+        <p class="font-mono text-[11px] tracking-[0.14em] text-[#e08e45] uppercase">
+          04 · Volunteer Quickstart
         </p>
-        <h2 id="quickstart-heading" class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Run a shard in 3 steps—no Rust toolchain or Python required for CPU docking.
+        <h2 id="quickstart-heading" class="mt-4 font-serif-display text-4xl leading-[1.04] text-[#f4f1ea] sm:text-5xl">
+          Donate a shard in three commands.
         </h2>
-        <p class="mt-4 text-base leading-relaxed text-slate-300">
-          Prebuilt release bundles bundle the pure-Rust <code class="text-cyan-200">cannabis-onc</code> coordinator
-          with SHA-256-verified C++ <code class="text-cyan-200">AutoDock Vina 1.2.7</code> (<code class="text-slate-200">Apache-2.0</code>).
+        <p class="mt-4 text-sm leading-relaxed text-[#b7b4ac] sm:text-base">
+          Release bundles ship the pure-Rust <code class="text-[#f4f1ea]">cannabis-onc</code> coordinator alongside
+          SHA-256-verified C++ <code class="text-[#f4f1ea]">AutoDock Vina 1.2.7</code> (<code class="text-[#f4f1ea]">Apache-2.0</code>)—zero Rust or Python toolchain required.
         </p>
       </div>
 
@@ -29,7 +29,7 @@ const osKeys = Object.keys(OS_COMMANDS) as Array<keyof typeof OS_COMMANDS>;
           href={LINKS.launchKit}
           target="_blank"
           rel="noopener noreferrer"
-          class="glow-cyan inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          class="inline-flex items-center gap-2 bg-[#e08e45] px-5 py-3 font-mono text-xs font-semibold tracking-[0.06em] text-[#070709] uppercase transition-colors hover:bg-[#eba35f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e08e45]"
         >
           <span>Download Launch Kit</span>
           <span aria-hidden="true">↗</span>
@@ -38,148 +38,123 @@ const osKeys = Object.keys(OS_COMMANDS) as Array<keyof typeof OS_COMMANDS>;
           href={LINKS.contributing}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-cyan-400/60 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+          class="inline-flex items-center border border-white/20 px-4 py-3 font-mono text-xs text-[#f4f1ea] uppercase transition-colors hover:border-[#e08e45] hover:text-[#e08e45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e08e45]"
         >
           CONTRIBUTING.md ↗
         </a>
       </div>
     </div>
 
-    <div class="mt-10 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex flex-wrap gap-2" role="tablist" aria-label="Operating system quickstart commands">
-        {osKeys.map((osKey, idx) => (
-          <button
-            type="button"
-            role="tab"
-            id={`tab-${osKey}`}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            aria-controls={`panel-${osKey}`}
-            data-os-tab={osKey}
-            class:list={[
-              'os-tab rounded-lg border px-3.5 py-2 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400',
-              idx === 0
-                ? 'border-cyan-400/70 bg-cyan-950/70 text-cyan-100'
-                : 'border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500 hover:text-white',
-            ]}
-          >
-            {OS_COMMANDS[osKey].label}
-          </button>
-        ))}
-      </div>
-      <span id="copy-feedback" aria-live="polite" class="font-mono text-xs text-emerald-300"></span>
-    </div>
-
-    {osKeys.map((osKey, idx) => {
-      const cmds = OS_COMMANDS[osKey];
-      return (
-        <div
-          id={`panel-${osKey}`}
-          role="tabpanel"
-          aria-labelledby={`tab-${osKey}`}
-          data-os-panel={osKey}
-          class:list={['mt-6 grid gap-5 lg:grid-cols-3', idx !== 0 && 'hidden']}
-        >
-          <article class="glass-panel flex min-w-0 flex-col rounded-2xl p-5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="rounded bg-cyan-400/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-200">
-                Step 1
-              </span>
-              <button
-                type="button"
-                data-copy-text={cmds.verify}
-                class="copy-btn rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-cyan-400 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
-              >
-                Copy
-              </button>
-            </div>
-            <h3 class="mt-3 text-base font-semibold text-white">
-              Download &amp; verify prebuilt binary
-            </h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
-              Grab your target archive and <code class="text-slate-200">SHA-256SUMS</code> from
-              <code class="text-cyan-200">launch-kit-2026-12-12</code>, verify, and unpack.
-            </p>
-            <pre class="mt-4 flex-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 p-3 font-mono text-[11px] leading-relaxed text-cyan-100"><code>{cmds.verify}</code></pre>
-          </article>
-
-          <article class="glass-panel flex min-w-0 flex-col rounded-2xl p-5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="rounded bg-cyan-400/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-200">
-                Step 2
-              </span>
-              <button
-                type="button"
-                data-copy-text={cmds.run}
-                class="copy-btn rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-cyan-400 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
-              >
-                Copy
-              </button>
-            </div>
-            <h3 class="mt-3 text-base font-semibold text-white">
-              Run a shard (check open PRs first)
-            </h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
-              Verify host tools with <code class="text-slate-200">shard doctor</code>, then run the 1-task smoke shard
-              (~2 s) or claim a 60-task Phase 5 shard. Expected end: <code class="text-emerald-300">SHARD_RUN_OK</code>.
-            </p>
-            <pre class="mt-4 flex-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 p-3 font-mono text-[11px] leading-relaxed text-cyan-100"><code>{cmds.run}</code></pre>
-          </article>
-
-          <article class="glass-panel flex min-w-0 flex-col rounded-2xl p-5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="rounded bg-cyan-400/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-cyan-200">
-                Step 3
-              </span>
-              <button
-                type="button"
-                data-copy-text={cmds.submit}
-                class="copy-btn rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 transition-colors hover:border-cyan-400 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-400"
-              >
-                Copy
-              </button>
-            </div>
-            <h3 class="mt-3 text-base font-semibold text-white">
-              Verify bundle &amp; submit results PR
-            </h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-slate-300">
-              Confirm <code class="text-emerald-300">SHARD_RESULTS_VERIFIED</code>, commit only under
-              <code class="text-slate-200">data/submissions/shards/</code>, and open a PR using the shard template.
-            </p>
-            <pre class="mt-4 flex-1 overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/90 p-3 font-mono text-[11px] leading-relaxed text-cyan-100"><code>{cmds.submit}</code></pre>
-          </article>
+    <div class="mt-10 border border-white/12 bg-[#0c0c10]">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-5 py-3">
+        <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Operating system quickstart commands">
+          {osKeys.map((osKey, idx) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${osKey}`}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-controls={`panel-${osKey}`}
+              data-os-tab={osKey}
+              class:list={[
+                'os-tab border px-3 py-1.5 font-mono text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e08e45]',
+                idx === 0
+                  ? 'border-[#e08e45]/80 bg-[#e08e45]/12 text-[#f4f1ea]'
+                  : 'border-white/10 bg-transparent text-[#9b978e] hover:border-white/25 hover:text-[#f4f1ea]',
+              ]}
+            >
+              {OS_COMMANDS[osKey].label}
+            </button>
+          ))}
         </div>
-      );
-    })}
+        <span id="copy-feedback" aria-live="polite" class="font-mono text-xs text-[#e08e45]"></span>
+      </div>
 
-    <div class="mt-8 rounded-2xl border border-amber-400/35 bg-gradient-to-r from-amber-950/30 via-slate-950/90 to-slate-950 p-6">
-      <div class="flex flex-wrap items-center justify-between gap-6">
-        <div class="max-w-3xl">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="rounded bg-amber-400/20 px-2.5 py-0.5 font-mono text-xs font-semibold text-amber-200">
-              GPU Track · Colab / Kaggle
-            </span>
-            <span class="font-mono text-xs text-slate-300">
-              Boltz-2 2.2.1 (MIT) &amp; OpenMM 8.6.1 + OpenFF Sage 2.2.0
-            </span>
+      {osKeys.map((osKey, idx) => {
+        const cmds = OS_COMMANDS[osKey];
+        return (
+          <div
+            id={`panel-${osKey}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${osKey}`}
+            data-os-panel={osKey}
+            class:list={['grid divide-y divide-white/10 lg:grid-cols-3 lg:divide-x lg:divide-y-0', idx !== 0 && 'hidden']}
+          >
+            <article class="flex min-w-0 flex-col p-6">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs text-[#e08e45]">01 · DOWNLOAD &amp; VERIFY</span>
+                <button
+                  type="button"
+                  data-copy-text={cmds.verify}
+                  class="copy-btn border border-white/15 px-2.5 py-1 font-mono text-[11px] text-[#b7b4ac] transition-colors hover:border-[#e08e45] hover:text-[#f4f1ea] focus-visible:outline-2 focus-visible:outline-[#e08e45]"
+                >
+                  Copy
+                </button>
+              </div>
+              <p class="mt-2.5 text-xs leading-relaxed text-[#a6a298]">
+                Verify checksums against <code class="text-[#f4f1ea]">SHA-256SUMS</code> from
+                <code class="text-[#f4f1ea]">launch-kit-2026-12-12</code> and unpack.
+              </p>
+              <pre class="mt-4 flex-1 overflow-x-auto border border-white/8 bg-[#070709] p-3.5 font-mono text-[11px] leading-relaxed text-[#e6e2d8]"><code>{cmds.verify}</code></pre>
+            </article>
+
+            <article class="flex min-w-0 flex-col p-6">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs text-[#e08e45]">02 · RUN A SHARD</span>
+                <button
+                  type="button"
+                  data-copy-text={cmds.run}
+                  class="copy-btn border border-white/15 px-2.5 py-1 font-mono text-[11px] text-[#b7b4ac] transition-colors hover:border-[#e08e45] hover:text-[#f4f1ea] focus-visible:outline-2 focus-visible:outline-[#e08e45]"
+                >
+                  Copy
+                </button>
+              </div>
+              <p class="mt-2.5 text-xs leading-relaxed text-[#a6a298]">
+                Check open PRs first, run <code class="text-[#f4f1ea]">shard doctor</code>, then run the 2-second smoke shard (<code class="text-[#f4f1ea]">SHARD_RUN_OK</code>) or a 60-task manifest.
+              </p>
+              <pre class="mt-4 flex-1 overflow-x-auto border border-white/8 bg-[#070709] p-3.5 font-mono text-[11px] leading-relaxed text-[#e6e2d8]"><code>{cmds.run}</code></pre>
+            </article>
+
+            <article class="flex min-w-0 flex-col p-6">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs text-[#e08e45]">03 · VERIFY &amp; SUBMIT PR</span>
+                <button
+                  type="button"
+                  data-copy-text={cmds.submit}
+                  class="copy-btn border border-white/15 px-2.5 py-1 font-mono text-[11px] text-[#b7b4ac] transition-colors hover:border-[#e08e45] hover:text-[#f4f1ea] focus-visible:outline-2 focus-visible:outline-[#e08e45]"
+                >
+                  Copy
+                </button>
+              </div>
+              <p class="mt-2.5 text-xs leading-relaxed text-[#a6a298]">
+                Confirm <code class="text-[#f4f1ea]">SHARD_RESULTS_VERIFIED</code>, commit strictly under
+                <code class="text-[#f4f1ea]">data/submissions/shards/</code>, and open a PR.
+              </p>
+              <pre class="mt-4 flex-1 overflow-x-auto border border-white/8 bg-[#070709] p-3.5 font-mono text-[11px] leading-relaxed text-[#e6e2d8]"><code>{cmds.submit}</code></pre>
+            </article>
           </div>
-          <h3 class="mt-2.5 text-lg font-semibold text-white">
-            Have access to a free T4 / L4 / A100 notebook GPU? Run co-folding &amp; MD shards in your browser.
-          </h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-slate-300">
-            Open <code class="text-amber-200">notebooks/colab/run_gpu_shard.ipynb</code>, choose
-            <code class="text-slate-200">phase5_boltz2_all46.json</code> (138 tasks) or
-            <code class="text-slate-200">phase5_openmm_popc.json</code> (30 tasks), run Cells 1–5 (~15–30 min),
-            and open a PR with the verified <code class="text-slate-200">shard_submission.zip</code> contents.
+        );
+      })}
+
+      <div class="flex flex-wrap items-center justify-between gap-6 border-t border-white/10 bg-[#e08e45]/[0.05] px-6 py-5">
+        <div class="max-w-3xl">
+          <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+            <span class="text-[#e08e45] uppercase">GPU Track · Free Google Colab / Kaggle</span>
+            <span class="text-[#88857d]">Boltz-2 2.2.1 (MIT) &amp; OpenMM 8.6.1 + OpenFF Sage 2.2.0</span>
+          </div>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#b7b4ac] sm:text-sm">
+            Run <code class="text-[#f4f1ea]">notebooks/colab/run_gpu_shard.ipynb</code> on a free T4/L4/A100 GPU
+            for <code class="text-[#f4f1ea]">phase5_boltz2_all46.json</code> (138 tasks) or
+            <code class="text-[#f4f1ea]">phase5_openmm_popc.json</code> (30 tasks) in ~15–30 minutes.
           </p>
         </div>
         <a
           href={LINKS.colabNotebook}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex shrink-0 items-center gap-2 rounded-xl border border-amber-400/50 bg-amber-400/15 px-4 py-3 font-mono text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+          class="shrink-0 border border-[#e08e45]/60 px-4 py-2.5 font-mono text-xs text-[#e08e45] uppercase transition-colors hover:bg-[#e08e45] hover:text-[#070709] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e08e45]"
         >
-          <span>Open GPU Notebook</span>
-          <span aria-hidden="true">↗</span>
+          Open GPU Notebook ↗
         </a>
       </div>
     </div>

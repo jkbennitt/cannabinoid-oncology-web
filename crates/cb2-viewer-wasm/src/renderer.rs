@@ -1,5 +1,5 @@
 use bytemuck::{Pod, Zeroable};
-use glam::{Mat4, Vec3};
+use glam::{Mat4, Vec3, Vec4};
 use wasm_bindgen::prelude::*;
 use web_sys::HtmlCanvasElement;
 use wgpu::util::DeviceExt;
@@ -14,6 +14,7 @@ struct Uniforms {
     model: [[f32; 4]; 4],
     camera_pos: [f32; 4],
     bg_color: [f32; 4],
+    pocket_world: [f32; 4],
     params: [f32; 4],
 }
 
@@ -28,15 +29,20 @@ pub struct WgpuRenderer {
     vertex_buffer: wgpu::Buffer,
     index_buffer: wgpu::Buffer,
     index_count: u32,
-    depth_view: wgpu::TextureView,
+    pocket_local: Vec3,
     complex: ParsedComplex,
     theme: ThemeMode,
     reduced_motion: bool,
     yaw: f32,
+    target_yaw: f32,
     pitch: f32,
+    target_pitch: f32,
     distance: f32,
+    target_distance: f32,
+    viewport_offset: [f32; 2],
     scroll_progress: f32,
     elapsed: f32,
+    depth_view: wgpu::TextureView,
 }
 
 impl WgpuRenderer {
@@ -117,8 +123,9 @@ impl WgpuRenderer {
             contents: bytemuck::bytes_of(&Uniforms {
                 view_proj: Mat4::IDENTITY.to_cols_array_2d(),
                 model: Mat4::IDENTITY.to_cols_array_2d(),
-                camera_pos: [0.0, 0.0, 2.2, 1.0],
-                bg_color: [0.02, 0.031, 0.059, 1.0],
+                camera_pos: [0.0, 0.0, 2.55, 1.0],
+                bg_color: [0.002, 0.002, 0.003, 1.0],
+                pocket_world: [0.0; 4],
                 params: [0.0; 4],
             }),
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
@@ -242,15 +249,20 @@ impl WgpuRenderer {
             vertex_buffer,
             index_buffer,
             index_count: mesh.indices.len() as u32,
-            depth_view,
+            pocket_local: mesh.pocket_local,
             complex,
             theme,
             reduced_motion,
-            yaw: 0.48,
-            pitch: 0.24,
-            distance: 2.75,
+            yaw: 0.56,
+            target_yaw: 0.56,
+            pitch: 0.22,
+            target_pitch: 0.22,
+            distance: 2.55,
+            target_distance: 2.55,
+            viewport_offset: [0.0, 0.0],
             scroll_progress: 0.0,
             elapsed: 0.0,
+            depth_view,
         };
         this.render_frame(0.0);
         Ok(this)
@@ -274,6 +286,11 @@ impl WgpuRenderer {
 
     pub fn set_reduced_motion(&mut self, reduced: bool) {
         self.reduced_motion = reduced;
+        if reduced {
+            self.yaw = self.target_yaw;
+            self.pitch = self.target_pitch;
+            self.distance = self.target_distance;
+        }
         self.render_frame(0.0);
     }
 
@@ -281,21 +298,38 @@ impl WgpuRenderer {
         self.scroll_progress = progress.clamp(0.0, 1.0);
     }
 
+    pub fn set_viewport_offset(&mut self, x_ndc: f32, y_ndc: f32) {
+        self.viewport_offset = [x_ndc.clamp(-0.6, 0.6), y_ndc.clamp(-0.6, 0.6)];
+        self.render_frame(0.0);
+    }
+
     pub fn orbit_delta(&mut self, dx: f32, dy: f32) {
-        self.yaw += dx * 0.0065;
-        self.pitch = (self.pitch + dy * 0.0065).clamp(-1.25, 1.25);
+        self.target_yaw += dx * 0.0065;
+        self.target_pitch = (self.target_pitch + dy * 0.0065).clamp(-1.25, 1.25);
+        if self.reduced_motion {
+            self.yaw = self.target_yaw;
+            self.pitch = self.target_pitch;
+        }
         self.render_frame(0.0);
     }
 
     pub fn zoom_delta(&mut self, delta: f32) {
-        self.distance = (self.distance + delta).clamp(1.4, 4.2);
+        self.target_distance = (self.target_distance + delta).clamp(1.35, 4.0);
+        if self.reduced_motion {
+            self.distance = self.target_distance;
+        }
         self.render_frame(0.0);
     }
 
     pub fn reset_view(&mut self) {
-        self.yaw = 0.48;
-        self.pitch = 0.24;
-        self.distance = 2.75;
+        self.target_yaw = 0.56;
+        self.target_pitch = 0.22;
+        self.target_distance = 2.55;
+        if self.reduced_motion {
+            self.yaw = self.target_yaw;
+            self.pitch = self.target_pitch;
+            self.distance = self.target_distance;
+        }
         self.render_frame(0.0);
     }
 
@@ -316,21 +350,28 @@ impl WgpuRenderer {
         let dt = dt_seconds.clamp(0.0, 0.1);
         if !self.reduced_motion {
             self.elapsed += dt;
-            self.yaw += dt * 0.16;
+            self.target_yaw += dt * 0.13;
+            let k = 1.0 - (-dt * 9.0).exp();
+            self.yaw += (self.target_yaw - self.yaw) * k;
+            self.pitch += (self.target_pitch - self.pitch) * k;
+            self.distance += (self.target_distance - self.distance) * k;
         }
 
         let scroll_tilt = if self.reduced_motion { 0.0 } else { self.scroll_progress * 0.26 };
-        let scroll_zoom = if self.reduced_motion { 0.0 } else { self.scroll_progress * 0.32 };
-        let eff_dist = (self.distance - scroll_zoom).clamp(1.4, 4.2);
+        let scroll_zoom = if self.reduced_motion { 0.0 } else { self.scroll_progress * 0.36 };
+        let eff_dist = (self.distance - scroll_zoom).clamp(1.35, 4.0);
         let eff_pitch = (self.pitch + scroll_tilt).clamp(-1.25, 1.25);
 
         let aspect = (self.config.width as f32) / (self.config.height.max(1) as f32);
-        let proj = Mat4::perspective_rh(40.0_f32.to_radians(), aspect, 0.1, 30.0);
-        let cam_pos = Vec3::new(0.0, 0.06, eff_dist);
+        let mut proj = Mat4::perspective_rh(38.0_f32.to_radians(), aspect, 0.1, 30.0);
+        proj.z_axis.x -= self.viewport_offset[0];
+        proj.z_axis.y -= self.viewport_offset[1];
+        let cam_pos = Vec3::new(0.0, 0.04, eff_dist);
         let view = Mat4::look_at_rh(cam_pos, Vec3::ZERO, Vec3::Y);
         let view_proj = proj * view;
 
         let model = Mat4::from_rotation_x(eff_pitch) * Mat4::from_rotation_y(self.yaw);
+        let pocket_w = model * Vec4::from((self.pocket_local, 1.0));
         let raw_bg = self.theme.bg_rgba();
         let is_srgb = self.config.format.is_srgb();
         let bg = if is_srgb {
@@ -349,6 +390,7 @@ impl WgpuRenderer {
             model: model.to_cols_array_2d(),
             camera_pos: [cam_pos.x, cam_pos.y, cam_pos.z, 1.0],
             bg_color: bg,
+            pocket_world: [pocket_w.x, pocket_w.y, pocket_w.z, 1.0],
             params: [
                 self.elapsed,
                 if is_srgb { 1.0 } else { 0.0 },
@@ -430,6 +472,7 @@ impl WgpuRenderer {
 
     fn rebuild_buffers(&mut self) {
         let mesh = build_complex_mesh(&self.complex, self.theme);
+        self.pocket_local = mesh.pocket_local;
         self.vertex_buffer = self
             .device
             .create_buffer_init(&wgpu::util::BufferInitDescriptor {

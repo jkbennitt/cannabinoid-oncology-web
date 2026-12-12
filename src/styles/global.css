@@ -2,30 +2,37 @@
 
 @layer base {
   :root {
-    --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
     --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
     color-scheme: dark;
   }
 
   html {
-    background-color: #05080f;
-    color: #e6edf7;
+    background-color: #070709;
+    color: #f4f1ea;
     font-family: var(--font-sans);
     overflow-x: clip;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #05080f;
+    background-color: #070709;
+    color: #b7b4ac;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
+  h1, h2 {
+    font-family: var(--font-serif);
+    font-weight: 400;
     letter-spacing: -0.02em;
+  }
+
+  h3, h4 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.015em;
   }
 
   code, pre, .font-mono {
@@ -33,37 +40,18 @@
   }
 }
 
-.science-grid {
-  background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
-  background-size: 56px 56px;
+.font-serif-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
 
-.glass-panel {
-  background: linear-gradient(155deg, rgba(13, 21, 38, 0.86), rgba(7, 12, 24, 0.92));
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow:
-    0 20px 60px -24px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+.hairline {
+  border-color: rgba(244, 241, 234, 0.11);
 }
 
-.glow-cyan {
-  box-shadow: 0 0 40px -12px rgba(34, 211, 238, 0.35);
-}
-
-@keyframes packet-flow {
-  0% {
-    stroke-dashoffset: 48;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-.animate-packet {
-  stroke-dasharray: 6 10;
-  animation: packet-flow 2.4s linear infinite;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -77,10 +65,5 @@
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-  }
-
-  .animate-packet {
-    animation: none !important;
-    stroke-dasharray: none !important;
   }
 }

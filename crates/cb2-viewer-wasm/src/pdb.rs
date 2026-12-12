@@ -195,6 +195,7 @@ pub fn infer_bonds(atoms: &[Atom]) -> Vec<Bond> {
 
 pub struct ParsedComplex {
     pub receptor_total_atoms: usize,
+    pub receptor_heavy_positions: Vec<Vec3>,
     pub ca_positions: Vec<Vec3>,
     pub driver_atoms: Vec<Atom>,
     pub driver_bonds: Vec<Bond>,
@@ -206,6 +207,12 @@ pub struct ParsedComplex {
 pub fn load_complex(choice: LigandChoice) -> ParsedComplex {
     let all_receptor_atoms = parse_pdb_or_pdbqt(RECEPTOR_6PT0_PDBQT, true);
     let receptor_total_atoms = all_receptor_atoms.len();
+
+    let receptor_heavy_positions: Vec<Vec3> = all_receptor_atoms
+        .iter()
+        .filter(|a| !a.element.is_hydrogen())
+        .map(|a| a.pos)
+        .collect();
 
     let ca_positions: Vec<Vec3> = all_receptor_atoms
         .iter()
@@ -246,6 +253,7 @@ pub fn load_complex(choice: LigandChoice) -> ParsedComplex {
 
     ParsedComplex {
         receptor_total_atoms,
+        receptor_heavy_positions,
         ca_positions,
         driver_atoms,
         driver_bonds,

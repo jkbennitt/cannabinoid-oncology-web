@@ -47,6 +47,10 @@ impl Cb2Viewer {
         self.inner.set_scroll_progress(progress);
     }
 
+    pub fn set_viewport_offset(&mut self, x_ndc: f32, y_ndc: f32) {
+        self.inner.set_viewport_offset(x_ndc, y_ndc);
+    }
+
     pub fn orbit_delta(&mut self, dx: f32, dy: f32) {
         self.inner.orbit_delta(dx, dy);
     }

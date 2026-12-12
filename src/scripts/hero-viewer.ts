@@ -56,6 +56,13 @@ function hasWebGL2(): boolean {
   }
 }
 
+function applyViewportOffset(): void {
+  if (!viewer) return;
+  const xNdc = window.innerWidth >= 1024 ? 0.30 : 0.0;
+  const yNdc = window.innerWidth >= 1024 ? 0.04 : -0.14;
+  viewer.set_viewport_offset(xNdc, yNdc);
+}
+
 function updateLigandMetadata(id: LigandId): void {
   activeLigand = id;
   const info = HERO_LIGANDS.find((l) => l.id === id) ?? HERO_LIGANDS[0];
@@ -64,12 +71,12 @@ function updateLigandMetadata(id: LigandId): void {
   for (const btn of ligandBtns) {
     const selected = btn.dataset.ligandBtn === id;
     btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    btn.classList.toggle('border-cyan-400/70', selected);
-    btn.classList.toggle('bg-cyan-950/70', selected);
-    btn.classList.toggle('text-cyan-100', selected);
-    btn.classList.toggle('border-slate-700/80', !selected);
-    btn.classList.toggle('bg-slate-900/70', !selected);
-    btn.classList.toggle('text-slate-300', !selected);
+    btn.classList.toggle('border-[#e08e45]/80', selected);
+    btn.classList.toggle('bg-[#e08e45]/10', selected);
+    btn.classList.toggle('text-[#f4f1ea]', selected);
+    btn.classList.toggle('border-white/12', !selected);
+    btn.classList.toggle('bg-white/[0.02]', !selected);
+    btn.classList.toggle('text-[#b7b4ac]', !selected);
   }
 }
 
@@ -95,6 +102,7 @@ function syncCanvasSize(): void {
     canvasEl.width = w;
     canvasEl.height = h;
     viewer?.resize(w, h);
+    applyViewportOffset();
   }
 }
 
@@ -155,8 +163,8 @@ function refreshStatsLine(): void {
     };
     state.stats = parsed;
     statsLine.textContent =
-      `Parsed in Rust/WASM: PDB ${parsed.pdb} (${parsed.ca_residues} residues, ${parsed.receptor_atoms} atoms) + ` +
-      `${parsed.ligand} (${parsed.ligand_atoms} heavy atoms, ${parsed.ligand_bonds} bonds) · Drag to orbit`;
+      `Rust/WASM parsed PDB ${parsed.pdb} (${parsed.ca_residues} res, ${parsed.receptor_atoms} atoms) + ` +
+      `${parsed.ligand} (${parsed.ligand_atoms} atoms, ${parsed.ligand_bonds} bonds) · Drivers I110 / L182 / V261`;
   } catch {
     state.stats = null;
   }
@@ -186,6 +194,7 @@ async function initWasmViewer(): Promise<void> {
       'dark-science',
       state.reducedMotion,
     );
+    applyViewportOffset();
     state.mode = 'wasm';
     refreshStatsLine();
     updateStatusPill();
@@ -226,7 +235,7 @@ for (const btn of ligandBtns) {
         viewer.set_structure(id);
         refreshStatsLine();
       } catch {
-        // Ignore unknown ligand keys.
+        // Ignore unknown keys.
       }
     }
   });
@@ -265,8 +274,8 @@ if (canvasEl) {
   canvasEl.addEventListener('pointercancel', endDrag);
 }
 
-zoomInBtn?.addEventListener('click', () => viewer?.zoom_delta(-0.22));
-zoomOutBtn?.addEventListener('click', () => viewer?.zoom_delta(0.22));
+zoomInBtn?.addEventListener('click', () => viewer?.zoom_delta(-0.24));
+zoomOutBtn?.addEventListener('click', () => viewer?.zoom_delta(0.24));
 resetBtn?.addEventListener('click', () => viewer?.reset_view());
 
 motionQuery.addEventListener('change', (e) => {

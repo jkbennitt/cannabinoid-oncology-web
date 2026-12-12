@@ -7,12 +7,12 @@ function selectOs(osKey: string): void {
   for (const tab of tabs) {
     const active = tab.dataset.osTab === osKey;
     tab.setAttribute('aria-selected', active ? 'true' : 'false');
-    tab.classList.toggle('border-cyan-400/70', active);
-    tab.classList.toggle('bg-cyan-950/70', active);
-    tab.classList.toggle('text-cyan-100', active);
-    tab.classList.toggle('border-slate-700', !active);
-    tab.classList.toggle('bg-slate-900/80', !active);
-    tab.classList.toggle('text-slate-300', !active);
+    tab.classList.toggle('border-[#e08e45]/80', active);
+    tab.classList.toggle('bg-[#e08e45]/12', active);
+    tab.classList.toggle('text-[#f4f1ea]', active);
+    tab.classList.toggle('border-white/10', !active);
+    tab.classList.toggle('bg-transparent', !active);
+    tab.classList.toggle('text-[#9b978e]', !active);
   }
   for (const panel of panels) {
     panel.classList.toggle('hidden', panel.dataset.osPanel !== osKey);

@@ -3,6 +3,7 @@ struct Uniforms {
     model: mat4x4<f32>,
     camera_pos: vec4<f32>,
     bg_color: vec4<f32>,
+    pocket_world: vec4<f32>,
     params: vec4<f32>,
 };
 
@@ -41,32 +42,43 @@ fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     let n = normalize(in.world_normal);
     let view_dir = normalize(uniforms.camera_pos.xyz - in.world_pos);
 
-    let key_dir = normalize(vec3<f32>(0.55, 0.80, 0.72));
-    let rim_dir = normalize(vec3<f32>(-0.75, -0.35, -0.50));
+    let key_dir = normalize(vec3<f32>(0.42, 0.84, 0.68));
+    let rim_dir = normalize(vec3<f32>(-0.78, 0.15, -0.58));
 
     let diff_key = max(dot(n, key_dir), 0.0);
     let diff_rim = max(dot(n, rim_dir), 0.0);
 
+    let pocket_delta = uniforms.pocket_world.xyz - in.world_pos;
+    let pocket_dist = length(pocket_delta);
+    let pocket_dir = pocket_delta / max(pocket_dist, 0.001);
+    let pocket_att = 1.0 / (1.0 + 3.2 * pocket_dist * pocket_dist);
+    let pocket_diff = max(dot(n, pocket_dir), 0.0);
+    let pocket_light = vec3<f32>(0.92, 0.54, 0.22) * pocket_diff * pocket_att * 0.85;
+
     let half_vec = normalize(key_dir + view_dir);
-    let spec_pow = mix(24.0, 56.0, in.material);
-    let spec = pow(max(dot(n, half_vec), 0.0), spec_pow) * mix(0.26, 0.65, in.material);
+    let spec_pow = mix(22.0, 64.0, in.material);
+    let spec = pow(max(dot(n, half_vec), 0.0), spec_pow) * mix(0.18, 0.58, in.material);
 
-    let fresnel = pow(1.0 - max(dot(n, view_dir), 0.0), 3.0);
-    let hemi = 0.24 + 0.14 * (0.5 + 0.5 * n.y);
+    let fresnel = pow(1.0 - max(dot(n, view_dir), 0.0), 3.2);
+    let hemi = 0.22 + 0.12 * (0.5 + 0.5 * n.y);
 
-    let key_light = vec3<f32>(1.00, 0.98, 0.96) * diff_key * 0.88;
-    let rim_light = vec3<f32>(0.18, 0.68, 0.96) * diff_rim * 0.34;
-    let rim_glow = vec3<f32>(0.22, 0.85, 0.95) * fresnel * mix(0.28, 0.55, in.material);
+    let key_light = vec3<f32>(0.98, 0.96, 0.92) * diff_key * 0.82;
+    let rim_light = vec3<f32>(0.68, 0.74, 0.84) * diff_rim * 0.28;
+    let rim_glow = mix(
+        vec3<f32>(0.76, 0.78, 0.82),
+        vec3<f32>(0.94, 0.60, 0.28),
+        smoothstep(0.65, 1.0, in.material)
+    ) * fresnel * mix(0.22, 0.45, in.material);
 
     let base_col = select(in.color, pow(in.color, vec3<f32>(2.2)), uniforms.params.y > 0.5);
-    var lit = base_col * (hemi + key_light + rim_light) + vec3<f32>(spec) + rim_glow;
+    var lit = base_col * (hemi + key_light + rim_light + pocket_light) + vec3<f32>(spec) + rim_glow;
 
     if (in.material > 0.45 && in.material < 0.70) {
-        lit = base_col * (0.68 + 0.45 * fresnel);
+        lit = base_col * (0.55 + 0.45 * fresnel);
     }
 
     let dist = length(uniforms.camera_pos.xyz - in.world_pos);
-    let fog = clamp((dist - 2.85) / 2.2, 0.0, 0.48);
+    let fog = clamp((dist - 2.65) / 2.2, 0.0, 0.52);
     let final_rgb = mix(lit, uniforms.bg_color.rgb, fog);
 
     return vec4<f32>(final_rgb, 1.0);
