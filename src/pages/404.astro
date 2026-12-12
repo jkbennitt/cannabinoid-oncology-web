@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import LicensingFooter from '../components/LicensingFooter.astro';
+---
+
+<BaseLayout
+  title="404 Not Found | Cannabinoid–Oncology Discovery"
+  description="The requested path was not found on cannabinoid-oncology-web."
+  noindex={true}
+>
+  <Navbar />
+  <main id="main-content" class="border-b border-[#111214]/12 bg-[#f5f4ef] py-24 sm:py-32">
+    <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+      <p class="font-mono text-xs tracking-[0.08em] text-[#c2410c] uppercase">
+        HTTP 404 · Not Found
+      </p>
+      <h1 class="mt-3 text-4xl font-semibold tracking-[-0.025em] text-[#111214] sm:text-5xl">
+        Page not found.
+      </h1>
+      <p class="font-journal-serif mt-4 max-w-xl text-lg text-[#2c2f36]">
+        The requested document or endpoint does not exist on this static site.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 bg-[#1d4ed8] px-5 py-3 font-mono text-xs font-medium text-white transition-colors hover:bg-[#1e40af]"
+        >
+          Return to Homepage →
+        </a>
+        <a
+          href="/LICENSES/"
+          class="inline-flex items-center border border-[#111214]/25 bg-white/70 px-4 py-3 font-mono text-xs text-[#111214] transition-colors hover:border-[#111214]"
+        >
+          View LICENSES/
+        </a>
+      </div>
+    </div>
+  </main>
+  <LicensingFooter />
+</BaseLayout>

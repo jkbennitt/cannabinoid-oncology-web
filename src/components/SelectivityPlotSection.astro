@@ -52,7 +52,7 @@ const ticks = [-12, -10, -8, -6, -4];
         <svg
           viewBox="0 0 560 440"
           role="img"
-          aria-label="Scatter plot comparing AutoDock Vina CB1 affinity on the horizontal axis against CB2 affinity on the vertical axis across 12 Phase 5 candidates, positive control WIN 55,212-2, and negative decoys D-glucose and Urea."
+          aria-label="Scatter plot comparing AutoDock Vina CB1 affinity on the horizontal axis against CB2 affinity on the vertical axis across 12 virtual unsynthesized Phase 5 analogues, positive control WIN 55,212-2 (CB2 -11.72, CB1 -8.74 kcal/mol on the CB2-selective side), and negative decoys D-glucose and Urea."
           class="h-auto w-full select-none"
         >
           <polygon
@@ -159,22 +159,22 @@ const ticks = [-12, -10, -8, -6, -4];
                 {(pt.kind === 'gate3_pick' || pt.kind === 'control' || pt.kind === 'decoy') && (
                   <text
                     x={
-                      pt.id === 'decoy_urea'
-                        ? cx - 10
-                        : pt.id === 'vcan_05934'
-                          ? cx - 4
+                      pt.id === 'decoy_urea' || pt.id === 'vcan_05934'
+                        ? cx - 11
+                        : pt.id === 'ctrl_6pt0_wi5'
+                          ? cx - 2
                           : pt.id === 'vcan_00845'
                             ? cx + 11
                             : cx + 10
                     }
                     y={
                       pt.id === 'vcan_05934'
-                        ? cy + 16
-                        : pt.id === 'vcan_00845'
-                          ? cy + 4
+                        ? cy + 5
+                        : pt.id === 'ctrl_6pt0_wi5'
+                          ? cy + 18
                           : cy + 4
                     }
-                    text-anchor={pt.id === 'decoy_urea' ? 'end' : pt.id === 'vcan_05934' ? 'middle' : 'start'}
+                    text-anchor={pt.id === 'decoy_urea' || pt.id === 'vcan_05934' ? 'end' : 'start'}
                     fill="#111214"
                     font-family="monospace"
                     font-size="10"
@@ -207,6 +207,15 @@ const ticks = [-12, -10, -8, -6, -4];
           <h3 id="insp-label" class="mt-4 text-2xl font-semibold tracking-tight text-[#111214]">
             {defaultPoint.label}
           </h3>
+          <p
+            id="insp-virtual-note"
+            class:list={[
+              'mt-1 font-mono text-[11px] text-[#c2410c]',
+              !defaultPoint.virtualNote && 'hidden',
+            ]}
+          >
+            {defaultPoint.virtualNote ?? ''}
+          </p>
 
           <dl class="mt-5 grid grid-cols-3 divide-x divide-[#111214]/12 border border-[#111214]/12 bg-[#f5f4ef]/70 tabular-nums">
             <div class="p-3">
@@ -236,13 +245,16 @@ const ticks = [-12, -10, -8, -6, -4];
             </div>
             <div class="flex justify-between gap-4">
               <dt class="font-mono text-[#52555c]">Driver Contacts</dt>
-              <dd id="insp-contacts" class="font-mono text-[#111214]">{defaultPoint.contacts}</dd>
+              <dd id="insp-contacts" class="font-mono text-right text-[#111214]">{defaultPoint.contacts}</dd>
             </div>
             <div class="flex justify-between gap-4">
               <dt class="font-mono text-[#52555c]">Score / Benchmark</dt>
               <dd id="insp-score" class="font-mono text-[#111214]">{defaultPoint.structuralScore}</dd>
             </div>
           </dl>
+          <p class="mt-2 font-mono text-[10px] leading-snug text-[#52555c]">
+            Figure 1 highlights all 3 canonical CB2 drivers (<code class="text-[#111214]">I110</code>, <code class="text-[#111214]">L182</code>, <code class="text-[#111214]">V261</code>); per-ligand contacts list only the subset within cutoff for that docked pose.
+          </p>
 
           <div
             id="insp-svg-wrap"
@@ -260,8 +272,8 @@ const ticks = [-12, -10, -8, -6, -4];
         </div>
 
         <p class="mt-4 font-mono text-[11px] leading-relaxed text-[#52555c]">
-          Source: <code class="text-[#111214]">dossiers/phase5_3d_physics_gate3_evidence.md</code> (`in_silico`).
-          Gate 3 eligibility requires passing C1 stability, C2 safety/ICI checks, and C3 RDKit synthetic route validation.
+          Source: <code class="text-[#111214]">dossiers/phase5_3d_physics_gate3_evidence.md</code> (<code class="text-[#111214]">in_silico</code>).
+          Gate 3 eligibility requires passing C1 stability, C2 in silico CYP/efflux and ICI liability flags (some endpoints out-of-domain: <code class="text-[#111214]">vcan_05934</code> 2/5 OOD; <code class="text-[#111214]">vcan_00845</code> 3/5 OOD + <code class="text-[#111214]">high_ici_blunting_caution = 0.6964</code>), and C3 RDKit route validation.
         </p>
       </aside>
     </div>
@@ -281,6 +293,11 @@ const ticks = [-12, -10, -8, -6, -4];
           <div class="border-t border-[#111214]/10 pt-2.5 font-mono text-[11px]">
             <div class="font-medium text-[#111214]">{plate.metric}</div>
             <div class="mt-0.5 text-[#52555c]">{plate.context}</div>
+            {plate.virtualNote && (
+              <div class="mt-1 text-[10px] font-medium text-[#c2410c]">
+                {plate.virtualNote}
+              </div>
+            )}
           </div>
         </article>
       ))}
