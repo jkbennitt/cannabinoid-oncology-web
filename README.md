@@ -53,6 +53,17 @@ npm run build:wasm
 
 ## Deploying to Cloudflare Pages
 
+Production builds live at **`https://cannabinoid-oncology-web.pages.dev`**.
+
+### Automated CI/CD (Merge to `main`)
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `build-and-verify` on every PR and push to `main`, and automatically deploys `dist/` to Cloudflare Pages via `cloudflare/wrangler-action@v3` when a PR merges to `main` (or via manual `workflow_dispatch` on `main`), using repository secrets:
+
+- `CLOUDFLARE_API_TOKEN` (scoped `Pages Write` token on the target Cloudflare account)
+- `CLOUDFLARE_ACCOUNT_ID` (`047a155760a9dd882893193376f7548d`)
+
+### Manual / Cloudflare Pages Build Settings
+
 Zero backend or server runtime is required. Configure Cloudflare Pages with:
 
 - **Framework preset:** `Astro` (or `None`)
