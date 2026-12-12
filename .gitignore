@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+.astro/
+src/wasm/cb2_viewer/
+.DS_Store
+.env
+.env.*
+*.log
+.wrangler/
