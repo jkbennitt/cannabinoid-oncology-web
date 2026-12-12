@@ -1,6 +1,7 @@
-import { HERO_LIGANDS } from '../data/science';
+import { HERO_LIGANDS, RECEPTORS } from '../data/science';
 import type { Cb2Viewer } from '../wasm/cb2_viewer/cb2_viewer_wasm';
 
+type ReceptorId = 'cb2' | 'cb1';
 type LigandId = (typeof HERO_LIGANDS)[number]['id'];
 
 interface ViewerDebugState {
@@ -8,6 +9,8 @@ interface ViewerDebugState {
   wasmRequested: boolean;
   rafActive: boolean;
   reducedMotion: boolean;
+  receptor: ReceptorId;
+  activeBeat: number;
   stats: Record<string, unknown> | null;
 }
 
@@ -17,6 +20,7 @@ declare global {
   }
 }
 
+const trackEl = document.getElementById('optical-scroll-track');
 const stageEl = document.getElementById('hero-3d-stage');
 const canvasEl = document.getElementById('cb2-canvas') as HTMLCanvasElement | null;
 const fallbackImg = document.getElementById('cb2-fallback-img') as HTMLImageElement | null;
@@ -24,10 +28,17 @@ const statusPill = document.getElementById('viewer-status-pill');
 const statsLine = document.getElementById('viewer-parse-stats');
 const subtitleEl = document.getElementById('ligand-subtitle');
 const metricEl = document.getElementById('ligand-metric');
+const pdbBadgeEl = document.getElementById('receptor-pdb-badge');
+const driverTagEl = document.getElementById('stage-driver-tag');
 const zoomInBtn = document.getElementById('btn-zoom-in');
 const zoomOutBtn = document.getElementById('btn-zoom-out');
 const resetBtn = document.getElementById('btn-reset-view');
+
+const receptorBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-receptor-btn]'));
 const ligandBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ligand-btn]'));
+const beatBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-beat-btn]'));
+const beatJumps = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-beat-jump]'));
+const beatCards = Array.from(document.querySelectorAll<HTMLElement>('[data-beat-card]'));
 
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -36,10 +47,13 @@ const state: ViewerDebugState = {
   wasmRequested: false,
   rafActive: false,
   reducedMotion: motionQuery.matches,
+  receptor: 'cb2',
+  activeBeat: 0,
   stats: null,
 };
 window.__cb2ViewerState = state;
 
+let activeReceptor: ReceptorId = 'cb2';
 let activeLigand: LigandId = 'bcp';
 let viewer: Cb2Viewer | null = null;
 let rafId: number | null = null;
@@ -56,11 +70,67 @@ function hasWebGL2(): boolean {
   }
 }
 
-function applyViewportOffset(): void {
-  if (!viewer) return;
-  const xNdc = window.innerWidth >= 1024 ? 0.30 : 0.0;
-  const yNdc = window.innerWidth >= 1024 ? 0.04 : -0.14;
-  viewer.set_viewport_offset(xNdc, yNdc);
+function normalizeLigandForReceptor(rec: ReceptorId, lig: LigandId): LigandId {
+  if (rec === 'cb2' && lig === 'am11542') return 'bcp';
+  if (rec === 'cb1' && (lig === 'bcp' || lig === 'wi5')) return 'am11542';
+  return lig;
+}
+
+function updateBeatUi(beatIdx: number): void {
+  state.activeBeat = beatIdx;
+  for (const btn of beatBtns) {
+    const selected = Number(btn.dataset.beatBtn) === beatIdx;
+    btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    btn.classList.toggle('border-[#3b82f6]', selected);
+    btn.classList.toggle('bg-[#1d4ed8]/30', selected);
+    btn.classList.toggle('text-white', selected);
+    btn.classList.toggle('border-white/15', !selected);
+    btn.classList.toggle('bg-white/[0.03]', !selected);
+    btn.classList.toggle('text-[#9aa3b2]', !selected);
+  }
+  for (const card of beatCards) {
+    const selected = Number(card.dataset.beatCard) === beatIdx;
+    card.classList.toggle('border-[#3b82f6]', selected);
+    card.classList.toggle('opacity-100', selected);
+    card.classList.toggle('border-white/15', !selected);
+    card.classList.toggle('opacity-55', !selected);
+  }
+}
+
+function updateReceptorUi(rec: ReceptorId): void {
+  activeReceptor = rec;
+  state.receptor = rec;
+  const info = RECEPTORS.find((r) => r.id === rec) ?? RECEPTORS[0];
+  if (pdbBadgeEl) {
+    pdbBadgeEl.textContent = `PDB ${info.pdb}`;
+    pdbBadgeEl.classList.toggle('text-[#60a5fa]', rec === 'cb2');
+    pdbBadgeEl.classList.toggle('text-[#fb923c]', rec === 'cb1');
+  }
+  if (driverTagEl) {
+    driverTagEl.textContent = `${rec.toUpperCase()} Drivers: ${info.drivers}`;
+    driverTagEl.classList.toggle('text-[#93c5fd]', rec === 'cb2');
+    driverTagEl.classList.toggle('ring-[#3b82f6]/40', rec === 'cb2');
+    driverTagEl.classList.toggle('text-[#fdba74]', rec === 'cb1');
+    driverTagEl.classList.toggle('ring-[#ea580c]/40', rec === 'cb1');
+  }
+  for (const btn of receptorBtns) {
+    const selected = btn.dataset.receptorBtn === rec;
+    btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    btn.classList.toggle('border-[#3b82f6]', selected && rec === 'cb2');
+    btn.classList.toggle('bg-[#1d4ed8]/25', selected && rec === 'cb2');
+    btn.classList.toggle('border-[#ea580c]', selected && rec === 'cb1');
+    btn.classList.toggle('bg-[#c2410c]/25', selected && rec === 'cb1');
+    btn.classList.toggle('text-white', selected);
+    btn.classList.toggle('border-white/15', !selected);
+    btn.classList.toggle('bg-white/[0.03]', !selected);
+    btn.classList.toggle('text-[#b4bccb]', !selected);
+  }
+  for (const btn of ligandBtns) {
+    const allowed = (btn.dataset.ligandReceptors || '').split(',').includes(rec);
+    btn.classList.toggle('inline-flex', allowed);
+    btn.classList.toggle('hidden', !allowed);
+  }
+  updateLigandMetadata(normalizeLigandForReceptor(rec, activeLigand));
 }
 
 function updateLigandMetadata(id: LigandId): void {
@@ -71,12 +141,12 @@ function updateLigandMetadata(id: LigandId): void {
   for (const btn of ligandBtns) {
     const selected = btn.dataset.ligandBtn === id;
     btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    btn.classList.toggle('border-[#e08e45]/80', selected);
-    btn.classList.toggle('bg-[#e08e45]/10', selected);
-    btn.classList.toggle('text-[#f4f1ea]', selected);
-    btn.classList.toggle('border-white/12', !selected);
-    btn.classList.toggle('bg-white/[0.02]', !selected);
-    btn.classList.toggle('text-[#b7b4ac]', !selected);
+    btn.classList.toggle('border-[#3b82f6]', selected);
+    btn.classList.toggle('bg-[#1d4ed8]/25', selected);
+    btn.classList.toggle('text-white', selected);
+    btn.classList.toggle('border-white/15', !selected);
+    btn.classList.toggle('bg-white/[0.03]', !selected);
+    btn.classList.toggle('text-[#cbd5e1]', !selected);
   }
 }
 
@@ -87,9 +157,7 @@ function updateStatusPill(): void {
     return;
   }
   if (state.mode === 'wasm') {
-    statusPill.textContent = state.reducedMotion
-      ? 'Live WASM · Static'
-      : 'Live Rust/WASM 3D';
+    statusPill.textContent = state.reducedMotion ? 'Live WASM · Static' : 'Live Rust/WASM 3D';
   }
 }
 
@@ -102,7 +170,6 @@ function syncCanvasSize(): void {
     canvasEl.width = w;
     canvasEl.height = h;
     viewer?.resize(w, h);
-    applyViewportOffset();
   }
 }
 
@@ -153,18 +220,21 @@ function refreshStatsLine(): void {
   if (!viewer || !statsLine) return;
   try {
     const parsed = JSON.parse(viewer.stats_json()) as {
+      receptor: string;
       pdb: string;
       receptor_atoms: number;
       ca_residues: number;
-      driver_atoms: number;
+      driver_residues: string;
       ligand: string;
       ligand_atoms: number;
       ligand_bonds: number;
+      contact_count: number;
+      min_contact_angstrom: number;
     };
     state.stats = parsed;
     statsLine.textContent =
       `Rust/WASM parsed PDB ${parsed.pdb} (${parsed.ca_residues} res, ${parsed.receptor_atoms} atoms) + ` +
-      `${parsed.ligand} (${parsed.ligand_atoms} atoms, ${parsed.ligand_bonds} bonds) · Drivers I110 / L182 / V261`;
+      `${parsed.ligand} (${parsed.ligand_atoms} atoms) · ${parsed.contact_count} pocket contacts (min ${parsed.min_contact_angstrom} Å)`;
   } catch {
     state.stats = null;
   }
@@ -194,7 +264,10 @@ async function initWasmViewer(): Promise<void> {
       'dark-science',
       state.reducedMotion,
     );
-    applyViewportOffset();
+    if (activeReceptor !== 'cb2') {
+      viewer.set_receptor(activeReceptor);
+    }
+    viewer.set_viewport_offset(0.0, 0.0);
     state.mode = 'wasm';
     refreshStatsLine();
     updateStatusPill();
@@ -221,6 +294,22 @@ async function initWasmViewer(): Promise<void> {
   }
 }
 
+for (const btn of receptorBtns) {
+  btn.addEventListener('click', () => {
+    const rec = btn.dataset.receptorBtn as ReceptorId | undefined;
+    if (!rec) return;
+    updateReceptorUi(rec);
+    if (!loadStarted) {
+      void initWasmViewer();
+      return;
+    }
+    if (viewer) {
+      viewer.set_receptor(rec);
+      refreshStatsLine();
+    }
+  });
+}
+
 for (const btn of ligandBtns) {
   btn.addEventListener('click', () => {
     const id = btn.dataset.ligandBtn as LigandId | undefined;
@@ -231,13 +320,25 @@ for (const btn of ligandBtns) {
       return;
     }
     if (viewer) {
-      try {
-        viewer.set_structure(id);
-        refreshStatsLine();
-      } catch {
-        // Ignore unknown keys.
-      }
+      viewer.set_structure(id);
+      refreshStatsLine();
     }
+  });
+}
+
+function jumpToBeat(beatIdx: number): void {
+  updateBeatUi(beatIdx);
+  if (!loadStarted) {
+    void initWasmViewer();
+    return;
+  }
+  viewer?.set_beat_index(beatIdx);
+}
+
+for (const btn of [...beatBtns, ...beatJumps]) {
+  btn.addEventListener('click', () => {
+    const raw = btn.dataset.beatBtn ?? btn.dataset.beatJump;
+    if (raw !== undefined) jumpToBeat(Number(raw));
   });
 }
 
@@ -298,7 +399,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 if (stageEl && typeof IntersectionObserver !== 'undefined') {
-  const observer = new IntersectionObserver(
+  new IntersectionObserver(
     (entries) => {
       isVisible = Boolean(entries[0]?.isIntersecting);
       if (isVisible) {
@@ -308,21 +409,22 @@ if (stageEl && typeof IntersectionObserver !== 'undefined') {
       }
     },
     { threshold: 0.05 },
-  );
-  observer.observe(stageEl);
+  ).observe(stageEl);
 }
 
-if (!state.reducedMotion) {
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!viewer || state.reducedMotion) return;
-      const p = Math.min(1, Math.max(0, window.scrollY / Math.max(1, window.innerHeight * 0.9)));
-      viewer.set_scroll_progress(p);
-    },
-    { passive: true },
-  );
-}
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!trackEl || state.reducedMotion || window.innerWidth < 1024) return;
+    const rect = trackEl.getBoundingClientRect();
+    const scrollable = Math.max(1, trackEl.offsetHeight - window.innerHeight);
+    const p = Math.min(1, Math.max(0, -rect.top / scrollable));
+    const beatIdx = Math.min(3, Math.floor(p * 3.999));
+    if (beatIdx !== state.activeBeat) updateBeatUi(beatIdx);
+    viewer?.set_dissection_progress(p);
+  },
+  { passive: true },
+);
 
 function scheduleLazyWasm(): void {
   if (!hasWebGL2()) {

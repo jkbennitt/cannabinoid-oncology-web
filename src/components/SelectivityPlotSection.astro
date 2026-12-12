@@ -1,0 +1,289 @@
+---
+import { SELECTIVITY_POINTS, SPECIMEN_PLATES } from '../data/science';
+
+const defaultPoint = SELECTIVITY_POINTS[0];
+
+const xMin = -13.0;
+const xMax = -2.5;
+const yMin = -13.0;
+const yMax = -2.5;
+const padL = 62;
+const padR = 24;
+const padT = 24;
+const padB = 54;
+const plotW = 560 - padL - padR;
+const plotH = 440 - padT - padB;
+
+const toX = (cb1: number) => padL + ((cb1 - xMin) / (xMax - xMin)) * plotW;
+const toY = (cb2: number) => padT + ((yMax - cb2) / (yMax - yMin)) * plotH;
+const ticks = [-12, -10, -8, -6, -4];
+---
+
+<section
+  id="selectivity-landscape"
+  aria-labelledby="figure2-heading"
+  class="border-b border-[#111214]/12 bg-[#eceae2]/55 py-16 sm:py-24"
+>
+  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-6 border-b border-[#111214]/12 pb-6">
+      <div class="max-w-3xl">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-[#111214] px-2 py-0.5 font-mono text-[11px] font-medium text-[#f5f4ef]">
+            FIGURE 2
+          </span>
+          <span class="font-mono text-[11px] text-[#52555c] uppercase">
+            Phase 5 AutoDock Vina 1.2.7 · evidence_tier: in_silico
+          </span>
+        </div>
+        <h2 id="figure2-heading" class="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#111214] sm:text-4xl">
+          CB2 vs. CB1 Binding Energy Selectivity Landscape
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#4a4d54] sm:text-base">
+          Interactive plot of the 12 top strain-qualified Phase 5 candidates alongside positive crystal control
+          <code class="text-[#111214]">WIN 55,212-2</code> and negative decoys (<code class="text-[#111214]">D-glucose</code>,
+          <code class="text-[#111214]">Urea</code>). Points below the diagonal parity line score more favorably on CB2 than CB1.
+          Select any marker to inspect docking affinities, strain, and pocket contacts.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-12">
+      <div class="border border-[#111214]/15 bg-white p-4 sm:p-6 lg:col-span-7">
+        <svg
+          viewBox="0 0 560 440"
+          role="img"
+          aria-label="Scatter plot comparing AutoDock Vina CB1 affinity on the horizontal axis against CB2 affinity on the vertical axis across 12 Phase 5 candidates, positive control WIN 55,212-2, and negative decoys D-glucose and Urea."
+          class="h-auto w-full select-none"
+        >
+          <polygon
+            points={`${toX(-13)},${toY(-13)} ${toX(-2.5)},${toY(-2.5)} ${toX(-2.5)},${toY(-13)}`}
+            fill="#1d4ed8"
+            fill-opacity="0.055"
+            class="pointer-events-none"
+          />
+
+          {ticks.map((t) => (
+            <g class="pointer-events-none">
+              <line
+                x1={toX(t)}
+                y1={padT}
+                x2={toX(t)}
+                y2={440 - padB}
+                stroke="#111214"
+                stroke-opacity="0.08"
+              />
+              <line
+                x1={padL}
+                y1={toY(t)}
+                x2={560 - padR}
+                y2={toY(t)}
+                stroke="#111214"
+                stroke-opacity="0.08"
+              />
+              <text x={toX(t)} y={440 - padB + 18} text-anchor="middle" fill="#52555c" font-family="monospace" font-size="11">
+                {t}
+              </text>
+              <text x={padL - 10} y={toY(t) + 4} text-anchor="end" fill="#52555c" font-family="monospace" font-size="11">
+                {t}
+              </text>
+            </g>
+          ))}
+
+          <line
+            x1={toX(-13)}
+            y1={toY(-13)}
+            x2={toX(-2.5)}
+            y2={toY(-2.5)}
+            stroke="#111214"
+            stroke-opacity="0.35"
+            stroke-dasharray="4 4"
+            class="pointer-events-none"
+          />
+          <text x={toX(-5.8)} y={toY(-6.3)} fill="#52555c" font-family="monospace" font-size="10" class="pointer-events-none">
+            ΔΔG = 0 parity
+          </text>
+          <text x={toX(-4.6)} y={toY(-11.8)} fill="#1d4ed8" font-family="monospace" font-size="10" font-weight="600" class="pointer-events-none">
+            CB2-Selective Region
+          </text>
+
+          <rect x={padL} y={padT} width={plotW} height={plotH} fill="none" stroke="#111214" stroke-opacity="0.22" class="pointer-events-none" />
+
+          <text x={padL + plotW / 2} y={430} text-anchor="middle" fill="#111214" font-family="sans-serif" font-size="12" font-weight="600" class="pointer-events-none">
+            CB1 Active Pocket Vina ΔG (kcal/mol) — weaker binding →
+          </text>
+          <text
+            x="18"
+            y={padT + plotH / 2}
+            text-anchor="middle"
+            fill="#111214"
+            font-family="sans-serif"
+            font-size="12"
+            font-weight="600"
+            class="pointer-events-none"
+            transform={`rotate(-90, 18, ${padT + plotH / 2})`}
+          >
+            ← stronger binding — CB2 Active Pocket Vina ΔG (kcal/mol)
+          </text>
+
+          {SELECTIVITY_POINTS.map((pt) => {
+            const cx = toX(pt.cb1Dg);
+            const cy = toY(pt.cb2Dg);
+            const fill =
+              pt.kind === 'gate3_pick'
+                ? '#1d4ed8'
+                : pt.kind === 'control'
+                  ? '#111214'
+                  : pt.kind === 'decoy'
+                    ? '#c2410c'
+                    : '#64748b';
+            const r = pt.kind === 'gate3_pick' ? 7 : 5;
+            return (
+              <Fragment>
+                <g
+                  class="scatter-point cursor-pointer"
+                  tabindex="0"
+                  role="button"
+                  aria-label={`${pt.label}: CB2 ${pt.cb2Dg} kcal/mol, CB1 ${pt.cb1Dg} kcal/mol`}
+                  data-point-id={pt.id}
+                >
+                  <circle cx={cx} cy={cy} r={r + 7} fill="transparent" />
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={r}
+                    fill={fill}
+                    stroke="#ffffff"
+                    stroke-width="1.5"
+                  />
+                </g>
+                {(pt.kind === 'gate3_pick' || pt.kind === 'control' || pt.kind === 'decoy') && (
+                  <text
+                    x={
+                      pt.id === 'decoy_urea'
+                        ? cx - 10
+                        : pt.id === 'vcan_05934'
+                          ? cx - 4
+                          : pt.id === 'vcan_00845'
+                            ? cx + 11
+                            : cx + 10
+                    }
+                    y={
+                      pt.id === 'vcan_05934'
+                        ? cy + 16
+                        : pt.id === 'vcan_00845'
+                          ? cy + 4
+                          : cy + 4
+                    }
+                    text-anchor={pt.id === 'decoy_urea' ? 'end' : pt.id === 'vcan_05934' ? 'middle' : 'start'}
+                    fill="#111214"
+                    font-family="monospace"
+                    font-size="10"
+                    font-weight={pt.kind === 'gate3_pick' ? '600' : '400'}
+                    class="pointer-events-none"
+                  >
+                    {pt.label}
+                  </text>
+                )}
+              </Fragment>
+            );
+          })}
+        </svg>
+
+        <div class="mt-3 flex flex-wrap gap-4 border-t border-[#111214]/10 pt-3 font-mono text-[11px] text-[#4a4d54]">
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-[#1d4ed8]"></span> Gate 3 Pick (vcan_05934, vcan_00845)</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-[#64748b]"></span> Phase 5 Strain-Qualified</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-[#111214]"></span> Positive Control</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-[#c2410c]"></span> Negative Decoy</span>
+        </div>
+      </div>
+
+      <aside class="flex flex-col justify-between border border-[#111214]/15 bg-white p-6 lg:col-span-5">
+        <div>
+          <div class="flex items-center justify-between border-b border-[#111214]/12 pb-3 font-mono text-[11px] text-[#52555c]">
+            <span>SELECTED COMPOUND INSPECTOR</span>
+            <span id="insp-context" class="text-[#1d4ed8]">{defaultPoint.context}</span>
+          </div>
+
+          <h3 id="insp-label" class="mt-4 text-2xl font-semibold tracking-tight text-[#111214]">
+            {defaultPoint.label}
+          </h3>
+
+          <dl class="mt-5 grid grid-cols-3 divide-x divide-[#111214]/12 border border-[#111214]/12 bg-[#f5f4ef]/70 tabular-nums">
+            <div class="p-3">
+              <dt class="font-mono text-[10px] text-[#52555c]">CB2 ΔG</dt>
+              <dd id="insp-cb2" class="mt-1 font-mono text-sm font-semibold text-[#1d4ed8]">
+                {defaultPoint.cb2Dg.toFixed(2)} kcal/mol
+              </dd>
+            </div>
+            <div class="p-3">
+              <dt class="font-mono text-[10px] text-[#52555c]">CB1 ΔG</dt>
+              <dd id="insp-cb1" class="mt-1 font-mono text-sm font-semibold text-[#111214]">
+                {defaultPoint.cb1Dg.toFixed(2)} kcal/mol
+              </dd>
+            </div>
+            <div class="p-3">
+              <dt class="font-mono text-[10px] text-[#52555c]">ΔΔG (CB2−CB1)</dt>
+              <dd id="insp-ddg" class="mt-1 font-mono text-sm font-semibold text-[#c2410c]">
+                {defaultPoint.ddg.toFixed(2)} kcal/mol
+              </dd>
+            </div>
+          </dl>
+
+          <dl class="mt-4 space-y-2 border-t border-[#111214]/10 pt-4 text-xs">
+            <div class="flex justify-between gap-4">
+              <dt class="font-mono text-[#52555c]">Conformational Strain</dt>
+              <dd id="insp-strain" class="font-mono text-[#111214]">{defaultPoint.strain}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="font-mono text-[#52555c]">Driver Contacts</dt>
+              <dd id="insp-contacts" class="font-mono text-[#111214]">{defaultPoint.contacts}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="font-mono text-[#52555c]">Score / Benchmark</dt>
+              <dd id="insp-score" class="font-mono text-[#111214]">{defaultPoint.structuralScore}</dd>
+            </div>
+          </dl>
+
+          <div
+            id="insp-svg-wrap"
+            class="mt-5 flex h-40 items-center justify-center border border-[#111214]/10 bg-[#f5f4ef]/50 p-3"
+          >
+            <img
+              id="insp-svg"
+              src={defaultPoint.svgPath}
+              alt={`RDKit ACS-1996 2D chemical depiction of ${defaultPoint.label}`}
+              width="360"
+              height="240"
+              class="h-full w-full object-contain"
+            />
+          </div>
+        </div>
+
+        <p class="mt-4 font-mono text-[11px] leading-relaxed text-[#52555c]">
+          Source: <code class="text-[#111214]">dossiers/phase5_3d_physics_gate3_evidence.md</code> (`in_silico`).
+          Gate 3 eligibility requires passing C1 stability, C2 safety/ICI checks, and C3 RDKit synthetic route validation.
+        </p>
+      </aside>
+    </div>
+
+    <div class="mt-10 grid gap-px border border-[#111214]/12 bg-[#111214]/12 sm:grid-cols-2 lg:grid-cols-4">
+      {SPECIMEN_PLATES.map((plate) => (
+        <article class="flex flex-col justify-between bg-white p-5">
+          <div>
+            <span class="font-mono text-[10px] font-semibold tracking-[0.06em] text-[#1d4ed8] uppercase">
+              {plate.tag}
+            </span>
+            <h3 class="mt-1 text-lg font-semibold text-[#111214]">{plate.name}</h3>
+          </div>
+          <div class="my-4 flex h-32 items-center justify-center bg-[#f5f4ef]/70 p-2">
+            <img src={plate.svgPath} alt={plate.alt} width="360" height="240" loading="lazy" class="h-full w-full object-contain" />
+          </div>
+          <div class="border-t border-[#111214]/10 pt-2.5 font-mono text-[11px]">
+            <div class="font-medium text-[#111214]">{plate.metric}</div>
+            <div class="mt-0.5 text-[#52555c]">{plate.context}</div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

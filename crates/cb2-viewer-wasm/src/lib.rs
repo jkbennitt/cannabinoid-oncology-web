@@ -31,6 +31,10 @@ pub async fn create_viewer(
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 impl Cb2Viewer {
+    pub fn set_receptor(&mut self, receptor: &str) -> Result<(), JsValue> {
+        self.inner.set_receptor(receptor)
+    }
+
     pub fn set_structure(&mut self, structure: &str) -> Result<(), JsValue> {
         self.inner.set_structure(structure)
     }
@@ -45,6 +49,14 @@ impl Cb2Viewer {
 
     pub fn set_scroll_progress(&mut self, progress: f32) {
         self.inner.set_scroll_progress(progress);
+    }
+
+    pub fn set_dissection_progress(&mut self, progress: f32) {
+        self.inner.set_dissection_progress(progress);
+    }
+
+    pub fn set_beat_index(&mut self, beat: u8) {
+        self.inner.set_beat_index(beat);
     }
 
     pub fn set_viewport_offset(&mut self, x_ndc: f32, y_ndc: f32) {
@@ -79,46 +91,63 @@ impl Cb2Viewer {
 #[cfg(test)]
 mod tests {
     use super::geometry::{build_complex_mesh, ThemeMode};
-    use super::pdb::{load_complex, LigandChoice, DOCKING_BOX_CENTER, DOCKING_BOX_SIZE};
+    use super::pdb::{
+        load_complex, LigandChoice, ReceptorChoice, CB2_DOCKING_BOX_CENTER, DOCKING_BOX_SIZE,
+    };
 
     #[test]
-    fn parses_real_6pt0_and_selectivity_drivers() {
-        let complex = load_complex(LigandChoice::BetaCaryophyllene);
-        assert_eq!(complex.receptor_total_atoms, 2807);
-        assert_eq!(complex.ca_positions.len(), 298);
-        let driver_residues: std::collections::BTreeSet<i32> =
-            complex.driver_atoms.iter().map(|a| a.res_seq).collect();
-        assert_eq!(driver_residues, [110, 182, 261].into_iter().collect());
-        assert!(!complex.driver_bonds.is_empty());
+    fn parses_real_6pt0_and_5xra_with_drivers() {
+        let cb2 = load_complex(ReceptorChoice::Cb2, LigandChoice::BetaCaryophyllene);
+        assert_eq!(cb2.receptor_total_atoms, 2807);
+        assert_eq!(cb2.ca_positions.len(), 298);
+        let cb2_drivers: std::collections::BTreeSet<i32> =
+            cb2.driver_atoms.iter().map(|a| a.res_seq).collect();
+        assert_eq!(cb2_drivers, [110, 182, 261].into_iter().collect());
+
+        let cb1 = load_complex(ReceptorChoice::Cb1, LigandChoice::Am11542);
+        assert_eq!(cb1.receptor_total_atoms, 2222);
+        assert_eq!(cb1.ca_positions.len(), 281);
+        let cb1_drivers: std::collections::BTreeSet<i32> =
+            cb1.driver_atoms.iter().map(|a| a.res_seq).collect();
+        assert_eq!(cb1_drivers, [193, 267, 359].into_iter().collect());
     }
 
     #[test]
-    fn parses_all_three_ligands_inside_canonical_vina_box() {
+    fn parses_all_ligands_and_detects_pocket_contacts() {
         let half = DOCKING_BOX_SIZE * 0.5 + 1.5;
-        let expected_counts = [
-            (LigandChoice::BetaCaryophyllene, 14usize),
-            (LigandChoice::Win552122, 32usize),
-            (LigandChoice::Vcan05934, 30usize),
-        ];
-        for (choice, count) in expected_counts {
-            let complex = load_complex(choice);
-            assert_eq!(complex.ligand_atoms.len(), count);
-            assert!(!complex.ligand_bonds.is_empty());
-            for atom in &complex.ligand_atoms {
-                let d = (atom.pos - DOCKING_BOX_CENTER).abs();
-                assert!(d.x <= half && d.y <= half && d.z <= half);
-            }
-        }
-    }
-
-    #[test]
-    fn builds_finite_non_empty_meshes() {
         for choice in [
             LigandChoice::BetaCaryophyllene,
             LigandChoice::Win552122,
             LigandChoice::Vcan05934,
         ] {
-            let complex = load_complex(choice);
+            let complex = load_complex(ReceptorChoice::Cb2, choice);
+            assert!(!complex.ligand_atoms.is_empty());
+            assert!(!complex.ligand_bonds.is_empty());
+            assert!(!complex.contacts.is_empty(), "expected <5A contacts for {:?}", choice);
+            for atom in &complex.ligand_atoms {
+                let d = (atom.pos - CB2_DOCKING_BOX_CENTER).abs();
+                assert!(d.x <= half && d.y <= half && d.z <= half);
+            }
+        }
+
+        for choice in [LigandChoice::Am11542, LigandChoice::Vcan05934] {
+            let complex = load_complex(ReceptorChoice::Cb1, choice);
+            assert!(!complex.ligand_atoms.is_empty());
+            assert!(!complex.contacts.is_empty(), "expected CB1 contacts for {:?}", choice);
+        }
+    }
+
+    #[test]
+    fn builds_finite_non_empty_meshes_for_both_receptors() {
+        let pairs = [
+            (ReceptorChoice::Cb2, LigandChoice::BetaCaryophyllene),
+            (ReceptorChoice::Cb2, LigandChoice::Win552122),
+            (ReceptorChoice::Cb2, LigandChoice::Vcan05934),
+            (ReceptorChoice::Cb1, LigandChoice::Am11542),
+            (ReceptorChoice::Cb1, LigandChoice::Vcan05934),
+        ];
+        for (rec, lig) in pairs {
+            let complex = load_complex(rec, lig);
             let mesh = build_complex_mesh(&complex, ThemeMode::DarkScience);
             assert!(!mesh.vertices.is_empty());
             assert!(!mesh.indices.is_empty());

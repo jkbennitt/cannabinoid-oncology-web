@@ -5,7 +5,7 @@ use web_sys::HtmlCanvasElement;
 use wgpu::util::DeviceExt;
 
 use crate::geometry::{build_complex_mesh, ThemeMode, Vertex};
-use crate::pdb::{load_complex, LigandChoice, ParsedComplex};
+use crate::pdb::{load_complex, LigandChoice, ParsedComplex, ReceptorChoice};
 
 #[repr(C)]
 #[derive(Copy, Clone, Pod, Zeroable)]
@@ -15,8 +15,16 @@ struct Uniforms {
     camera_pos: [f32; 4],
     bg_color: [f32; 4],
     pocket_world: [f32; 4],
+    pocket_tint: [f32; 4],
     params: [f32; 4],
 }
+
+const BEAT_POSES: [(f32, f32, f32); 4] = [
+    (0.54, 0.20, 2.68),
+    (1.26, 0.34, 1.62),
+    (2.08, 0.18, 1.78),
+    (2.74, 0.28, 2.55),
+];
 
 pub struct WgpuRenderer {
     surface: wgpu::Surface<'static>,
@@ -34,13 +42,17 @@ pub struct WgpuRenderer {
     theme: ThemeMode,
     reduced_motion: bool,
     yaw: f32,
-    target_yaw: f32,
     pitch: f32,
-    target_pitch: f32,
     distance: f32,
-    target_distance: f32,
+    user_yaw: f32,
+    target_user_yaw: f32,
+    user_pitch: f32,
+    target_user_pitch: f32,
+    user_zoom: f32,
+    target_user_zoom: f32,
+    dissection_progress: f32,
+    target_dissection: f32,
     viewport_offset: [f32; 2],
-    scroll_progress: f32,
     elapsed: f32,
     depth_view: wgpu::TextureView,
 }
@@ -123,9 +135,10 @@ impl WgpuRenderer {
             contents: bytemuck::bytes_of(&Uniforms {
                 view_proj: Mat4::IDENTITY.to_cols_array_2d(),
                 model: Mat4::IDENTITY.to_cols_array_2d(),
-                camera_pos: [0.0, 0.0, 2.55, 1.0],
-                bg_color: [0.002, 0.002, 0.003, 1.0],
+                camera_pos: [0.0, 0.0, 2.68, 1.0],
+                bg_color: [0.004, 0.005, 0.008, 1.0],
                 pocket_world: [0.0; 4],
+                pocket_tint: [0.24, 0.54, 0.98, 0.9],
                 params: [0.0; 4],
             }),
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
@@ -224,7 +237,7 @@ impl WgpuRenderer {
 
         let choice = LigandChoice::from_str_id(structure).unwrap_or(LigandChoice::BetaCaryophyllene);
         let theme = ThemeMode::from_str_id(theme_str);
-        let complex = load_complex(choice);
+        let complex = load_complex(ReceptorChoice::Cb2, choice);
         let mesh = build_complex_mesh(&complex, theme);
 
         let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
@@ -253,14 +266,18 @@ impl WgpuRenderer {
             complex,
             theme,
             reduced_motion,
-            yaw: 0.56,
-            target_yaw: 0.56,
-            pitch: 0.22,
-            target_pitch: 0.22,
-            distance: 2.55,
-            target_distance: 2.55,
+            yaw: BEAT_POSES[0].0,
+            pitch: BEAT_POSES[0].1,
+            distance: BEAT_POSES[0].2,
+            user_yaw: 0.0,
+            target_user_yaw: 0.0,
+            user_pitch: 0.0,
+            target_user_pitch: 0.0,
+            user_zoom: 0.0,
+            target_user_zoom: 0.0,
+            dissection_progress: 0.0,
+            target_dissection: 0.0,
             viewport_offset: [0.0, 0.0],
-            scroll_progress: 0.0,
             elapsed: 0.0,
             depth_view,
         };
@@ -268,11 +285,23 @@ impl WgpuRenderer {
         Ok(this)
     }
 
+    pub fn set_receptor(&mut self, receptor_str: &str) -> Result<(), JsValue> {
+        let Some(rec) = ReceptorChoice::from_str_id(receptor_str) else {
+            return Err(JsValue::from_str("unknown receptor identifier"));
+        };
+        if self.complex.receptor_choice != rec {
+            self.complex = load_complex(rec, self.complex.ligand_choice);
+            self.rebuild_buffers();
+            self.render_frame(0.0);
+        }
+        Ok(())
+    }
+
     pub fn set_structure(&mut self, structure: &str) -> Result<(), JsValue> {
         let Some(choice) = LigandChoice::from_str_id(structure) else {
             return Err(JsValue::from_str("unknown structure identifier"));
         };
-        self.complex = load_complex(choice);
+        self.complex = load_complex(self.complex.receptor_choice, choice);
         self.rebuild_buffers();
         self.render_frame(0.0);
         Ok(())
@@ -287,15 +316,37 @@ impl WgpuRenderer {
     pub fn set_reduced_motion(&mut self, reduced: bool) {
         self.reduced_motion = reduced;
         if reduced {
-            self.yaw = self.target_yaw;
-            self.pitch = self.target_pitch;
-            self.distance = self.target_distance;
+            self.dissection_progress = self.target_dissection;
+            self.user_yaw = self.target_user_yaw;
+            self.user_pitch = self.target_user_pitch;
+            self.user_zoom = self.target_user_zoom;
         }
         self.render_frame(0.0);
     }
 
     pub fn set_scroll_progress(&mut self, progress: f32) {
-        self.scroll_progress = progress.clamp(0.0, 1.0);
+        self.set_dissection_progress(progress);
+    }
+
+    pub fn set_dissection_progress(&mut self, progress: f32) {
+        self.target_dissection = progress.clamp(0.0, 1.0);
+        if self.reduced_motion {
+            self.dissection_progress = self.target_dissection;
+            self.render_frame(0.0);
+        }
+    }
+
+    pub fn set_beat_index(&mut self, beat: u8) {
+        let p = (beat.min(3) as f32) / 3.0;
+        self.target_dissection = p;
+        self.dissection_progress = p;
+        self.target_user_yaw = 0.0;
+        self.user_yaw = 0.0;
+        self.target_user_pitch = 0.0;
+        self.user_pitch = 0.0;
+        self.target_user_zoom = 0.0;
+        self.user_zoom = 0.0;
+        self.render_frame(0.0);
     }
 
     pub fn set_viewport_offset(&mut self, x_ndc: f32, y_ndc: f32) {
@@ -304,31 +355,31 @@ impl WgpuRenderer {
     }
 
     pub fn orbit_delta(&mut self, dx: f32, dy: f32) {
-        self.target_yaw += dx * 0.0065;
-        self.target_pitch = (self.target_pitch + dy * 0.0065).clamp(-1.25, 1.25);
+        self.target_user_yaw += dx * 0.0065;
+        self.target_user_pitch = (self.target_user_pitch + dy * 0.0065).clamp(-1.1, 1.1);
         if self.reduced_motion {
-            self.yaw = self.target_yaw;
-            self.pitch = self.target_pitch;
+            self.user_yaw = self.target_user_yaw;
+            self.user_pitch = self.target_user_pitch;
         }
         self.render_frame(0.0);
     }
 
     pub fn zoom_delta(&mut self, delta: f32) {
-        self.target_distance = (self.target_distance + delta).clamp(1.35, 4.0);
+        self.target_user_zoom = (self.target_user_zoom + delta).clamp(-0.9, 1.4);
         if self.reduced_motion {
-            self.distance = self.target_distance;
+            self.user_zoom = self.target_user_zoom;
         }
         self.render_frame(0.0);
     }
 
     pub fn reset_view(&mut self) {
-        self.target_yaw = 0.56;
-        self.target_pitch = 0.22;
-        self.target_distance = 2.55;
+        self.target_user_yaw = 0.0;
+        self.target_user_pitch = 0.0;
+        self.target_user_zoom = 0.0;
         if self.reduced_motion {
-            self.yaw = self.target_yaw;
-            self.pitch = self.target_pitch;
-            self.distance = self.target_distance;
+            self.user_yaw = 0.0;
+            self.user_pitch = 0.0;
+            self.user_zoom = 0.0;
         }
         self.render_frame(0.0);
     }
@@ -350,27 +401,32 @@ impl WgpuRenderer {
         let dt = dt_seconds.clamp(0.0, 0.1);
         if !self.reduced_motion {
             self.elapsed += dt;
-            self.target_yaw += dt * 0.13;
-            let k = 1.0 - (-dt * 9.0).exp();
-            self.yaw += (self.target_yaw - self.yaw) * k;
-            self.pitch += (self.target_pitch - self.pitch) * k;
-            self.distance += (self.target_distance - self.distance) * k;
+            let k = 1.0 - (-dt * 8.5).exp();
+            self.dissection_progress += (self.target_dissection - self.dissection_progress) * k;
+            self.user_yaw += (self.target_user_yaw - self.user_yaw) * k;
+            self.user_pitch += (self.target_user_pitch - self.user_pitch) * k;
+            self.user_zoom += (self.target_user_zoom - self.user_zoom) * k;
         }
 
-        let scroll_tilt = if self.reduced_motion { 0.0 } else { self.scroll_progress * 0.26 };
-        let scroll_zoom = if self.reduced_motion { 0.0 } else { self.scroll_progress * 0.36 };
-        let eff_dist = (self.distance - scroll_zoom).clamp(1.35, 4.0);
-        let eff_pitch = (self.pitch + scroll_tilt).clamp(-1.25, 1.25);
+        let (beat_yaw, beat_pitch, beat_dist) = sample_beat_pose(self.dissection_progress);
+        let idle_spin = if self.reduced_motion {
+            0.0
+        } else {
+            self.elapsed * 0.09
+        };
+        self.yaw = beat_yaw + idle_spin + self.user_yaw;
+        self.pitch = (beat_pitch + self.user_pitch).clamp(-1.25, 1.25);
+        self.distance = (beat_dist + self.user_zoom).clamp(1.25, 4.0);
 
         let aspect = (self.config.width as f32) / (self.config.height.max(1) as f32);
         let mut proj = Mat4::perspective_rh(38.0_f32.to_radians(), aspect, 0.1, 30.0);
         proj.z_axis.x -= self.viewport_offset[0];
         proj.z_axis.y -= self.viewport_offset[1];
-        let cam_pos = Vec3::new(0.0, 0.04, eff_dist);
+        let cam_pos = Vec3::new(0.0, 0.04, self.distance);
         let view = Mat4::look_at_rh(cam_pos, Vec3::ZERO, Vec3::Y);
         let view_proj = proj * view;
 
-        let model = Mat4::from_rotation_x(eff_pitch) * Mat4::from_rotation_y(self.yaw);
+        let model = Mat4::from_rotation_x(self.pitch) * Mat4::from_rotation_y(self.yaw);
         let pocket_w = model * Vec4::from((self.pocket_local, 1.0));
         let raw_bg = self.theme.bg_rgba();
         let is_srgb = self.config.format.is_srgb();
@@ -385,17 +441,24 @@ impl WgpuRenderer {
             raw_bg
         };
 
+        let pocket_boost = 0.7 + 0.55 * (1.0 - (self.dissection_progress * 3.0 - 1.0).abs().min(1.0));
+        let pocket_tint = match self.complex.receptor_choice {
+            ReceptorChoice::Cb2 => [0.24, 0.56, 0.98, pocket_boost],
+            ReceptorChoice::Cb1 => [0.94, 0.40, 0.14, pocket_boost],
+        };
+
         let uniforms = Uniforms {
             view_proj: view_proj.to_cols_array_2d(),
             model: model.to_cols_array_2d(),
             camera_pos: [cam_pos.x, cam_pos.y, cam_pos.z, 1.0],
             bg_color: bg,
             pocket_world: [pocket_w.x, pocket_w.y, pocket_w.z, 1.0],
+            pocket_tint,
             params: [
                 self.elapsed,
                 if is_srgb { 1.0 } else { 0.0 },
                 if self.reduced_motion { 1.0 } else { 0.0 },
-                self.scroll_progress,
+                self.dissection_progress,
             ],
         };
         self.queue
@@ -458,14 +521,26 @@ impl WgpuRenderer {
     }
 
     pub fn stats_json(&self) -> String {
+        let min_contact = self
+            .complex
+            .contacts
+            .iter()
+            .map(|c| c.dist_angstrom)
+            .reduce(f32::min)
+            .unwrap_or(0.0);
         format!(
-            r#"{{"pdb":"6PT0","receptor_atoms":{},"ca_residues":{},"driver_atoms":{},"ligand":"{}","ligand_atoms":{},"ligand_bonds":{},"reduced_motion":{}}}"#,
+            r#"{{"receptor":"{}","pdb":"{}","receptor_atoms":{},"ca_residues":{},"driver_residues":"{}","driver_atoms":{},"ligand":"{}","ligand_atoms":{},"ligand_bonds":{},"contact_count":{},"min_contact_angstrom":{:.2},"reduced_motion":{}}}"#,
+            self.complex.receptor_choice.as_str(),
+            self.complex.receptor_choice.pdb_id(),
             self.complex.receptor_total_atoms,
             self.complex.ca_positions.len(),
+            self.complex.receptor_choice.driver_labels(),
             self.complex.driver_atoms.len(),
             self.complex.ligand_choice.as_str(),
             self.complex.ligand_atoms.len(),
             self.complex.ligand_bonds.len(),
+            self.complex.contacts.len(),
+            min_contact,
             self.reduced_motion
         )
     }
@@ -489,6 +564,20 @@ impl WgpuRenderer {
             });
         self.index_count = mesh.indices.len() as u32;
     }
+}
+
+fn sample_beat_pose(progress: f32) -> (f32, f32, f32) {
+    let scaled = progress.clamp(0.0, 1.0) * 3.0;
+    let idx = (scaled.floor() as usize).min(2);
+    let u = scaled - (idx as f32);
+    let smooth = u * u * (3.0 - 2.0 * u);
+    let a = BEAT_POSES[idx];
+    let b = BEAT_POSES[idx + 1];
+    (
+        a.0 + (b.0 - a.0) * smooth,
+        a.1 + (b.1 - a.1) * smooth,
+        a.2 + (b.2 - a.2) * smooth,
+    )
 }
 
 fn create_depth_view(device: &wgpu::Device, width: u32, height: u32) -> wgpu::TextureView {

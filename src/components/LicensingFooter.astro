@@ -2,63 +2,65 @@
 import { LINKS } from '../data/science';
 ---
 
-<footer class="bg-[#050507] py-16 text-sm text-[#9b978e]">
+<footer class="bg-[#0b0d12] py-16 text-sm text-[#b4bccb]">
   <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
     <div class="grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-6">
-        <h2 class="font-serif-display text-3xl text-[#f4f1ea]">
+        <h2 class="text-2xl font-semibold text-white">
           Licensing &amp; Provenance
         </h2>
-        <ul class="mt-5 space-y-2.5 text-xs leading-relaxed">
+        <ul class="mt-4 space-y-2.5 text-xs leading-relaxed">
           <li>
-            <strong class="text-[#f4f1ea]">Website &amp; Rust/WASM 3D Engine:</strong>{' '}
-            Apache License 2.0 (see <code class="text-[#e08e45]">LICENSE</code>, <code class="text-[#e08e45]">NOTICE</code>, and <code class="text-[#e08e45]">LICENSES/</code>).
+            <strong class="text-white">Website &amp; Rust/WASM 3D Viewer:</strong>{' '}
+            Apache License 2.0 (<code class="text-[#93c5fd]">LICENSE</code>, <code class="text-[#93c5fd]">NOTICE</code>, <code class="text-[#93c5fd]">LICENSES/</code>).
           </li>
           <li>
-            <strong class="text-[#f4f1ea]">Science Platform Code &amp; Curated Data:</strong>{' '}
-            <a href={LINKS.codeLicense} target="_blank" rel="noopener noreferrer" class="text-[#f4f1ea] underline decoration-white/30 underline-offset-4 hover:text-[#e08e45]">Apache-2.0</a>{' '}
+            <strong class="text-white">Science Platform Code &amp; Curated Data:</strong>{' '}
+            <a href={LINKS.codeLicense} target="_blank" rel="noopener noreferrer" class="text-white underline decoration-white/30 underline-offset-4 hover:text-[#93c5fd]">Apache-2.0</a>{' '}
             (code) and{' '}
-            <a href={LINKS.dataLicense} target="_blank" rel="noopener noreferrer" class="text-[#f4f1ea] underline decoration-white/30 underline-offset-4 hover:text-[#e08e45]">CC-BY 4.0</a>{' '}
+            <a href={LINKS.dataLicense} target="_blank" rel="noopener noreferrer" class="text-white underline decoration-white/30 underline-offset-4 hover:text-[#93c5fd]">CC-BY 4.0</a>{' '}
             (curated datasets &amp; dossiers).
           </li>
           <li>
-            <strong class="text-[#f4f1ea]">Vendored 3D Structures:</strong>{' '}
-            Human CB2 cryo-EM structure{' '}
-            <a href={LINKS.rcsb6pt0} target="_blank" rel="noopener noreferrer" class="text-[#f4f1ea] underline decoration-white/30 underline-offset-4 hover:text-[#e08e45]">RCSB PDB 6PT0</a>{' '}
-            (CC0 1.0) plus prepared inputs and docked poses from <code class="text-[#f4f1ea]">cannabinoid-oncology-research</code> (CC-BY 4.0).
+            <strong class="text-white">Vendored 3D Structures:</strong>{' '}
+            Human CB2{' '}
+            <a href={LINKS.rcsb6pt0} target="_blank" rel="noopener noreferrer" class="text-white underline decoration-white/30 underline-offset-4 hover:text-[#93c5fd]">RCSB PDB 6PT0</a>{' '}
+            &amp; human CB1{' '}
+            <a href={LINKS.rcsb5xra} target="_blank" rel="noopener noreferrer" class="text-white underline decoration-white/30 underline-offset-4 hover:text-[#93c5fd]">RCSB PDB 5XRA</a>{' '}
+            (CC0 1.0) plus prepared inputs &amp; docked poses from <code class="text-white">cannabinoid-oncology-research</code> (CC-BY 4.0).
           </li>
           <li>
-            <strong class="text-[#f4f1ea]">Scientific Renderers &amp; Fonts:</strong>{' '}
-            2D depictions via RDKit (BSD-3-Clause); structural plate via Open-Source PyMOL;
-            web stack via Astro, Tailwind CSS, Motion (MIT), <code class="text-[#f4f1ea]">wgpu</code> / <code class="text-[#f4f1ea]">glam</code> / <code class="text-[#f4f1ea]">wasm-bindgen</code> / <code class="text-[#f4f1ea]">bytemuck</code>,
-            and Instrument Serif, Inter, JetBrains Mono (SIL OFL 1.1).
+            <strong class="text-white">Scientific Renderers &amp; Fonts:</strong>{' '}
+            2D structures via RDKit (BSD-3-Clause); structural plate via Open-Source PyMOL;
+            Astro, Tailwind CSS, Motion (MIT), <code class="text-white">wgpu</code> / <code class="text-white">glam</code> / <code class="text-white">wasm-bindgen</code> / <code class="text-white">bytemuck</code>,
+            and Inter, Source Serif 4, IBM Plex Mono (SIL OFL 1.1).
           </li>
         </ul>
       </div>
 
       <div class="grid grid-cols-2 gap-8 lg:col-span-6">
         <div>
-          <h3 class="font-mono text-[11px] tracking-[0.12em] text-[#88857d] uppercase">
+          <h3 class="font-mono text-[11px] tracking-[0.1em] text-[#9aa3b2] uppercase">
             Volunteer Compute
           </h3>
-          <ul class="mt-4 space-y-2.5 font-mono text-xs">
+          <ul class="mt-3.5 space-y-2.5 font-mono text-xs">
             <li>
-              <a href={LINKS.launchKit} target="_blank" rel="noopener noreferrer" class="hover:text-[#e08e45] focus-visible:outline-2 focus-visible:outline-[#e08e45]">
+              <a href={LINKS.launchKit} target="_blank" rel="noopener noreferrer" class="hover:text-white focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
                 launch-kit-2026-12-12 ↗
               </a>
             </li>
             <li>
-              <a href={LINKS.quickstart} target="_blank" rel="noopener noreferrer" class="hover:text-[#e08e45] focus-visible:outline-2 focus-visible:outline-[#e08e45]">
+              <a href={LINKS.quickstart} target="_blank" rel="noopener noreferrer" class="hover:text-white focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
                 VOLUNTEER_QUICKSTART.md ↗
               </a>
             </li>
             <li>
-              <a href={LINKS.colabNotebook} target="_blank" rel="noopener noreferrer" class="hover:text-[#e08e45] focus-visible:outline-2 focus-visible:outline-[#e08e45]">
+              <a href={LINKS.colabNotebook} target="_blank" rel="noopener noreferrer" class="hover:text-white focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
                 run_gpu_shard.ipynb ↗
               </a>
             </li>
             <li>
-              <a href={LINKS.contributing} target="_blank" rel="noopener noreferrer" class="hover:text-[#e08e45] focus-visible:outline-2 focus-visible:outline-[#e08e45]">
+              <a href={LINKS.contributing} target="_blank" rel="noopener noreferrer" class="hover:text-white focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
                 CONTRIBUTING.md ↗
               </a>
             </li>
@@ -66,27 +68,27 @@ import { LINKS } from '../data/science';
         </div>
 
         <div>
-          <h3 class="font-mono text-[11px] tracking-[0.12em] text-[#88857d] uppercase">
+          <h3 class="font-mono text-[11px] tracking-[0.1em] text-[#9aa3b2] uppercase">
             Science &amp; Audit
           </h3>
-          <ul class="mt-4 space-y-2.5 font-mono text-xs">
+          <ul class="mt-3.5 space-y-2.5 font-mono text-xs">
             <li>
-              <a href={LINKS.repo} target="_blank" rel="noopener noreferrer" class="hover:text-[#e08e45] focus-visible:outline-2 focus-visible:outline-[#e08e45]">
+              <a href={LINKS.repo} target="_blank" rel="noopener noreferrer" class="hover:text-white focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
                 jkbennitt/cannabinoid-oncology-research ↗
               </a>
             </li>
             <li>
-              <a href={LINKS.researchPlan} target="_blank" rel="noopener noreferrer" class="hover:text-[#e08e45] focus-visible:outline-2 focus-visible:outline-[#e08e45]">
+              <a href={LINKS.researchPlan} target="_blank" rel="noopener noreferrer" class="hover:text-white focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
                 RESEARCH_PLAN.md ↗
               </a>
             </li>
             <li>
-              <a href={LINKS.reproducibility} target="_blank" rel="noopener noreferrer" class="hover:text-[#e08e45] focus-visible:outline-2 focus-visible:outline-[#e08e45]">
+              <a href={LINKS.reproducibility} target="_blank" rel="noopener noreferrer" class="hover:text-white focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
                 RELEASE_REPRODUCIBILITY.md ↗
               </a>
             </li>
             <li>
-              <a href={LINKS.phase7Trust} target="_blank" rel="noopener noreferrer" class="hover:text-[#e08e45] focus-visible:outline-2 focus-visible:outline-[#e08e45]">
+              <a href={LINKS.phase7Trust} target="_blank" rel="noopener noreferrer" class="hover:text-white focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
                 PHASE7_TRUST_MODEL.md ↗
               </a>
             </li>
@@ -95,10 +97,10 @@ import { LINKS } from '../data/science';
       </div>
     </div>
 
-    <div class="mt-12 border-t border-white/10 pt-6 font-mono text-[11px] leading-relaxed text-[#88857d]">
+    <div class="mt-12 border-t border-white/10 pt-6 font-mono text-[11px] leading-relaxed text-[#9aa3b2]">
       <p>
-        <strong class="text-[#b7b4ac]">RESEARCH &amp; PRECLINICAL HYPOTHESIS GENERATION ONLY:</strong>{' '}
-        All structural renders, affinities, and pathway scores on this site carry <code class="text-[#f4f1ea]">evidence_tier: in_silico</code>.
+        <strong class="text-white">RESEARCH &amp; PRECLINICAL HYPOTHESIS GENERATION ONLY:</strong>{' '}
+        All structural renders, docking affinities, and pathway scores on this site carry <code class="text-white">evidence_tier: in_silico</code>.
         They are not medical advice, clinical guidance, or treatment recommendations.
       </p>
     </div>

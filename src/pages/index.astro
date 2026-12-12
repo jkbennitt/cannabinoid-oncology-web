@@ -1,34 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Navbar from '../components/Navbar.astro';
-import HeroViewer from '../components/HeroViewer.astro';
-import ApproachSection from '../components/ApproachSection.astro';
+import HeroMasthead from '../components/HeroMasthead.astro';
+import OpticalDissection from '../components/OpticalDissection.astro';
+import ShardBuilderSection from '../components/ShardBuilderSection.astro';
+import SelectivityPlotSection from '../components/SelectivityPlotSection.astro';
 import PipelineSection from '../components/PipelineSection.astro';
-import ComputeNetworkSection from '../components/ComputeNetworkSection.astro';
-import QuickstartSection from '../components/QuickstartSection.astro';
 import TrustSection from '../components/TrustSection.astro';
 import LicensingFooter from '../components/LicensingFooter.astro';
 ---
 
 <BaseLayout
-  title="CB2 · Cannabinoid–Oncology Discovery | Open-Science Volunteer Compute"
+  title="Cannabinoid–Oncology Discovery | Open-Science Volunteer Compute"
   description="Open-science computational pharmacology and target-biology platform recruiting CPU and GPU volunteers for in_silico CB2 cannabinoid-oncology hypothesis generation."
 >
   <Navbar />
   <main id="main-content">
-    <HeroViewer />
-    <ApproachSection />
+    <HeroMasthead />
+    <OpticalDissection />
+    <ShardBuilderSection />
+    <SelectivityPlotSection />
     <PipelineSection />
-    <ComputeNetworkSection />
-    <QuickstartSection />
     <TrustSection />
   </main>
   <LicensingFooter />
 
   <script>
     import '../scripts/hero-viewer';
-    import '../scripts/shard-field';
-    import '../scripts/quickstart';
+    import '../scripts/shard-builder';
+    import '../scripts/selectivity-plot';
     import '../scripts/scroll-motion';
   </script>
 </BaseLayout>

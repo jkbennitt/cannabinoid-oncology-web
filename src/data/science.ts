@@ -10,45 +10,471 @@ export const LINKS = {
   codeLicense: 'https://github.com/jkbennitt/cannabinoid-oncology-research/blob/main/LICENSE',
   dataLicense: 'https://github.com/jkbennitt/cannabinoid-oncology-research/blob/main/DATA_LICENSE.md',
   rcsb6pt0: 'https://www.rcsb.org/structure/6PT0',
+  rcsb5xra: 'https://www.rcsb.org/structure/5XRA',
 } as const;
 
+export interface ReceptorOption {
+  id: 'cb2' | 'cb1';
+  label: string;
+  pdb: string;
+  uniprot: string;
+  residues: string;
+  drivers: string;
+  note: string;
+}
+
+export const RECEPTORS: ReceptorOption[] = [
+  {
+    id: 'cb2',
+    label: 'CB2 (CNR2)',
+    pdb: '6PT0',
+    uniprot: 'P34972',
+    residues: '298 res · 2,807 atoms',
+    drivers: 'I110 · L182 · V261',
+    note: 'Target receptor (42.4% sequence identity vs CB1; peripheral & GBM target)',
+  },
+  {
+    id: 'cb1',
+    label: 'CB1 (CNR1)',
+    pdb: '5XRA',
+    uniprot: 'P21554',
+    residues: '281 res · 2,222 atoms',
+    drivers: 'L193 · I267 · L359',
+    note: 'Counter-screen receptor (non-conserved pocket substitutions vs CB2)',
+  },
+];
+
 export interface HeroLigand {
-  id: 'bcp' | 'wi5' | 'vcan_05934';
+  id: 'bcp' | 'wi5' | 'vcan_05934' | 'am11542';
+  receptors: Array<'cb2' | 'cb1'>;
   label: string;
   subtitle: string;
-  role: string;
   metric: string;
-  file: string;
   svgPath: string;
 }
 
 export const HERO_LIGANDS: HeroLigand[] = [
   {
     id: 'bcp',
+    receptors: ['cb2'],
     label: 'β-Caryophyllene',
-    subtitle: 'Example smoke shard pose (cb2_bcp_001)',
-    role: 'Natural CB2-selective terpene benchmark',
-    metric: '-7.841 kcal/mol · AutoDock Vina 1.2.7 (seed 42)',
-    file: 'cb2_bcp_001_out.pdbqt',
+    subtitle: 'Smoke shard pose (example_shard_0001 · cb2_bcp_001)',
+    metric: '-7.841 kcal/mol (AutoDock Vina 1.2.7, seed 42)',
     svgPath: '/images/chem/bcp.svg',
   },
   {
     id: 'wi5',
+    receptors: ['cb2'],
     label: 'WIN 55,212-2',
     subtitle: 'Cryo-EM co-structure positive control (PDB 6PT0)',
-    role: 'Orthosteric CB2 agonist reference',
     metric: '-11.72 kcal/mol · 1.908 Å redock RMSD · ipTM 0.990',
-    file: '6PT0_WI5_ligand.pdb',
     svgPath: '/images/chem/wi5.svg',
   },
   {
+    id: 'am11542',
+    receptors: ['cb1'],
+    label: 'AM11542',
+    subtitle: 'Crystal co-structure positive control (PDB 5XRA)',
+    metric: '-12.29 kcal/mol · 0.664 Å redock RMSD',
+    svgPath: '/images/chem/am11542.svg',
+  },
+  {
+    id: 'vcan_05934',
+    receptors: ['cb2', 'cb1'],
+    label: 'vcan_05934',
+    subtitle: 'Gate 3 CNS lead (TCGA-GBM) · docked in CB2 vs CB1',
+    metric: '-11.69 kcal/mol CB2 vs -9.00 kcal/mol CB1 (ΔΔG -2.69)',
+    svgPath: '/images/chem/vcan_05934.svg',
+  },
+];
+
+export interface DissectionBeat {
+  index: string;
+  title: string;
+  tag: string;
+  body: string;
+  detail: string;
+}
+
+export const DISSECTION_BEATS: DissectionBeat[] = [
+  {
+    index: '01',
+    title: 'Human CB2 7-TM Architecture',
+    tag: 'PDB 6PT0 · 298 residues',
+    body: 'Compiled directly from vendored 6PT0.pdbqt coordinates in Rust/WASM using secondary-structure ribbon detection and per-atom 3D spatial ambient occlusion.',
+    detail: 'Cryo-EM active-state agonist conformation (UniProt P34972)',
+  },
+  {
+    index: '02',
+    title: 'Live < 4.5 Å Orthosteric Contacts',
+    tag: 'Real inter-atomic distances',
+    body: 'Rust computes heavy-atom Euclidean distances between the docked ligand and pocket residues in real time, drawing dashed contact vectors inside the cavity.',
+    detail: 'Separates genuine sub-micromolar pocket geometry from >10 µM membrane lysis',
+  },
+  {
+    index: '03',
+    title: 'CB2 vs. CB1 Selectivity Drivers',
+    tag: 'I110 / L182 / V261 vs. L193 / I267 / L359',
+    body: 'CB2 and CB1 share 42.4% sequence identity. Toggle CB2 (6PT0) and CB1 (5XRA) in the dock to inspect the three non-conserved pocket substitutions driving selectivity.',
+    detail: '40 orthosteric pocket columns aligned across Clustal Omega & Foldseek',
+  },
+  {
+    index: '04',
+    title: 'Canonical 22 Å AutoDock Vina Box',
+    tag: 'Center (98.38, 109.56, 123.80) · 22×22×22 Å',
+    body: 'Every CPU volunteer shard runs identical deterministic coordinates and random seeds inside this search volume—using zero Python.',
+    detail: 'Verify your own smoke shard in ~2 seconds directly below',
+  },
+];
+
+export interface HardwareTarget {
+  id: 'macos-arm64' | 'macos-x64' | 'linux-x64' | 'linux-arm64' | 'windows-x64' | 'colab-gpu';
+  label: string;
+  kind: 'cpu' | 'gpu';
+  archive: string;
+  verifyCmd: string;
+  binary: string;
+}
+
+export const HARDWARE_TARGETS: HardwareTarget[] = [
+  {
+    id: 'macos-arm64',
+    label: 'macOS Apple Silicon',
+    kind: 'cpu',
+    archive: 'cannabis-onc-launch-kit-2026-12-12-aarch64-apple-darwin.tar.gz',
+    verifyCmd:
+      'shasum -a 256 -c SHA-256SUMS --ignore-missing\ntar -xzf cannabis-onc-launch-kit-2026-12-12-aarch64-apple-darwin.tar.gz',
+    binary: './cannabis-onc',
+  },
+  {
+    id: 'macos-x64',
+    label: 'macOS Intel',
+    kind: 'cpu',
+    archive: 'cannabis-onc-launch-kit-2026-12-12-x86_64-apple-darwin.tar.gz',
+    verifyCmd:
+      'shasum -a 256 -c SHA-256SUMS --ignore-missing\ntar -xzf cannabis-onc-launch-kit-2026-12-12-x86_64-apple-darwin.tar.gz',
+    binary: './cannabis-onc',
+  },
+  {
+    id: 'linux-x64',
+    label: 'Linux x86_64 (musl)',
+    kind: 'cpu',
+    archive: 'cannabis-onc-launch-kit-2026-12-12-x86_64-unknown-linux-musl.tar.gz',
+    verifyCmd:
+      'sha256sum -c SHA-256SUMS --ignore-missing\ntar -xzf cannabis-onc-launch-kit-2026-12-12-x86_64-unknown-linux-musl.tar.gz',
+    binary: './cannabis-onc',
+  },
+  {
+    id: 'linux-arm64',
+    label: 'Linux aarch64 (musl)',
+    kind: 'cpu',
+    archive: 'cannabis-onc-launch-kit-2026-12-12-aarch64-unknown-linux-musl.tar.gz',
+    verifyCmd:
+      'sha256sum -c SHA-256SUMS --ignore-missing\ntar -xzf cannabis-onc-launch-kit-2026-12-12-aarch64-unknown-linux-musl.tar.gz',
+    binary: './cannabis-onc',
+  },
+  {
+    id: 'windows-x64',
+    label: 'Windows x86_64',
+    kind: 'cpu',
+    archive: 'cannabis-onc-launch-kit-2026-12-12-x86_64-pc-windows-msvc.zip',
+    verifyCmd:
+      '(Get-FileHash .\\cannabis-onc-launch-kit-2026-12-12-x86_64-pc-windows-msvc.zip -Algorithm SHA256).Hash.ToLower()\nExpand-Archive .\\cannabis-onc-launch-kit-2026-12-12-x86_64-pc-windows-msvc.zip -DestinationPath .\\cannabis-onc-bin',
+    binary: '.\\cannabis-onc.exe',
+  },
+  {
+    id: 'colab-gpu',
+    label: 'Colab / Kaggle GPU',
+    kind: 'gpu',
+    archive: 'notebooks/colab/run_gpu_shard.ipynb',
+    verifyCmd:
+      'Open notebooks/colab/run_gpu_shard.ipynb in Google Colab (Runtime -> T4 / L4 / A100 GPU) or Kaggle.',
+    binary: 'colab',
+  },
+];
+
+export interface ShardManifestInfo {
+  file: string;
+  shardId: string;
+  engine: 'auto_dock_vina' | 'boltz2_mit' | 'open_mm_sage';
+  kind: 'cpu' | 'gpu';
+  track: string;
+  tasks: number;
+  runtime: string;
+}
+
+export const SHARD_MANIFESTS: ShardManifestInfo[] = [
+  {
+    file: 'example_shard.json',
+    shardId: 'example_shard_0001',
+    engine: 'auto_dock_vina',
+    kind: 'cpu',
+    track: 'CPU Smoke Test (6PT0 + β-caryophyllene)',
+    tasks: 1,
+    runtime: '~2 sec',
+  },
+  {
+    file: 'phase5_vina_CNR2_active_agonist.json',
+    shardId: 'CNR2_active_agonist',
+    engine: 'auto_dock_vina',
+    kind: 'cpu',
+    track: 'CPU Vina (CB2 Active, PDB 6PT0)',
+    tasks: 60,
+    runtime: '~1–15 min',
+  },
+  {
+    file: 'phase5_vina_CNR2_inactive_antagonist.json',
+    shardId: 'CNR2_inactive_antagonist',
+    engine: 'auto_dock_vina',
+    kind: 'cpu',
+    track: 'CPU Vina (CB2 Inactive, PDB 5ZTY)',
+    tasks: 60,
+    runtime: '~1–15 min',
+  },
+  {
+    file: 'phase5_vina_CNR1_active_agonist.json',
+    shardId: 'CNR1_active_agonist',
+    engine: 'auto_dock_vina',
+    kind: 'cpu',
+    track: 'CPU Vina (CB1 Active, PDB 5XRA)',
+    tasks: 60,
+    runtime: '~1–15 min',
+  },
+  {
+    file: 'phase5_vina_CNR1_inactive_antagonist.json',
+    shardId: 'CNR1_inactive_antagonist',
+    engine: 'auto_dock_vina',
+    kind: 'cpu',
+    track: 'CPU Vina (CB1 Inactive, PDB 5TGZ)',
+    tasks: 60,
+    runtime: '~1–15 min',
+  },
+  {
+    file: 'phase5_vina_GPR55_active_agonist.json',
+    shardId: 'GPR55_active_agonist',
+    engine: 'auto_dock_vina',
+    kind: 'cpu',
+    track: 'CPU Vina (GPR55 Active, PDB 9GE2)',
+    tasks: 60,
+    runtime: '~1–15 min',
+  },
+  {
+    file: 'phase5_boltz2_all46.json',
+    shardId: 'phase5_boltz2_all46',
+    engine: 'boltz2_mit',
+    kind: 'gpu',
+    track: 'GPU Co-Folding (Boltz-2 MIT)',
+    tasks: 138,
+    runtime: '~15–30 min',
+  },
+  {
+    file: 'phase5_openmm_popc.json',
+    shardId: 'phase5_openmm_popc',
+    engine: 'open_mm_sage',
+    kind: 'gpu',
+    track: 'GPU Membrane MD (OpenMM + Sage)',
+    tasks: 30,
+    runtime: '~15–30 min',
+  },
+];
+
+export interface ScatterPoint {
+  id: string;
+  label: string;
+  kind: 'gate3_pick' | 'candidate' | 'control' | 'decoy';
+  context: string;
+  cb2Dg: number;
+  cb1Dg: number;
+  ddg: number;
+  strain: string;
+  contacts: string;
+  structuralScore: string;
+  svgPath?: string;
+}
+
+export const SELECTIVITY_POINTS: ScatterPoint[] = [
+  {
     id: 'vcan_05934',
     label: 'vcan_05934',
-    subtitle: 'Phase 5 docked pose · Gate 3 CNS pick (TCGA-GBM)',
-    role: 'In silico CB2-over-CB1 selective hypothesis',
-    metric: '-11.69 kcal/mol CB2 vs -9.00 CB1 · ipTM 0.951',
-    file: 'vcan_05934_docked.pdb',
-    svgPath: '/images/chem/vcan_05934.svg',
+    kind: 'gate3_pick',
+    context: 'Gate 3 CNS Pick (TCGA-GBM)',
+    cb2Dg: -11.69,
+    cb1Dg: -9.00,
+    ddg: -2.69,
+    strain: '0.08 kcal/mol (low_strain_pass)',
+    contacts: 'ILE110, VAL261',
+    structuralScore: '0.7454 · Gate 3 score 76.23',
+    svgPath: '/images/chem-light/vcan_05934.svg',
+  },
+  {
+    id: 'vcan_00845',
+    label: 'vcan_00845',
+    kind: 'gate3_pick',
+    context: 'Gate 3 Peripheral Pick (PAAD + BRCA)',
+    cb2Dg: -11.48,
+    cb1Dg: -7.34,
+    ddg: -4.14,
+    strain: '4.33 kcal/mol (low_strain_pass)',
+    contacts: 'LEU182, TYR25, VAL261',
+    structuralScore: '0.7944 · Gate 3 score 73.82',
+    svgPath: '/images/chem-light/vcan_00845.svg',
+  },
+  {
+    id: 'vcan_01482',
+    label: 'vcan_01482',
+    kind: 'candidate',
+    context: 'BRCA #1, PAAD #1 (Gate 3 C3 fail)',
+    cb2Dg: -11.52,
+    cb1Dg: -8.74,
+    ddg: -2.78,
+    strain: '4.91 kcal/mol (low_strain_pass)',
+    contacts: 'ILE110, LEU182, TYR25, VAL261',
+    structuralScore: '0.8137',
+  },
+  {
+    id: 'vcan_01315',
+    label: 'vcan_01315',
+    kind: 'candidate',
+    context: 'BRCA #3, PAAD #3',
+    cb2Dg: -11.96,
+    cb1Dg: -10.98,
+    ddg: -0.98,
+    strain: '3.59 kcal/mol (low_strain_pass)',
+    contacts: 'GLU181, ILE110, LEU182, TYR25, VAL261',
+    structuralScore: '0.7341',
+  },
+  {
+    id: 'vcan_02677',
+    label: 'vcan_02677',
+    kind: 'candidate',
+    context: 'BRCA #4, PAAD #4',
+    cb2Dg: -11.36,
+    cb1Dg: -9.27,
+    ddg: -2.09,
+    strain: '2.25 kcal/mol (low_strain_pass)',
+    contacts: 'ILE110, LEU182, TYR25',
+    structuralScore: '0.7272',
+  },
+  {
+    id: 'vcan_02940',
+    label: 'vcan_02940',
+    kind: 'candidate',
+    context: 'BRCA #5, PAAD #5',
+    cb2Dg: -10.68,
+    cb1Dg: -9.83,
+    ddg: -0.85,
+    strain: '0.00 kcal/mol (low_strain_pass)',
+    contacts: 'ILE110, LEU182, TYR25, VAL261',
+    structuralScore: '0.6534',
+  },
+  {
+    id: 'vcan_04045',
+    label: 'vcan_04045',
+    kind: 'candidate',
+    context: 'BRCA #6, PAAD #6',
+    cb2Dg: -9.87,
+    cb1Dg: -7.26,
+    ddg: -2.61,
+    strain: '4.83 kcal/mol (low_strain_pass)',
+    contacts: 'No driver contact logged',
+    structuralScore: '0.6187',
+  },
+  {
+    id: 'vcan_05897',
+    label: 'vcan_05897',
+    kind: 'candidate',
+    context: 'BRCA #7, PAAD #7',
+    cb2Dg: -10.27,
+    cb1Dg: -9.39,
+    ddg: -0.88,
+    strain: '4.07 kcal/mol (low_strain_pass)',
+    contacts: 'ILE110, TYR25, VAL261',
+    structuralScore: '0.6095',
+  },
+  {
+    id: 'vcan_02660',
+    label: 'vcan_02660',
+    kind: 'candidate',
+    context: 'GBM #2 (Gate 3 eligible #3)',
+    cb2Dg: -10.20,
+    cb1Dg: -10.12,
+    ddg: -0.08,
+    strain: '2.06 kcal/mol (low_strain_pass)',
+    contacts: 'GLU181, ILE110, LEU182, TYR25',
+    structuralScore: '0.5849 · Gate 3 score 71.00',
+  },
+  {
+    id: 'vcan_00624',
+    label: 'vcan_00624',
+    kind: 'candidate',
+    context: 'GBM #3',
+    cb2Dg: -10.26,
+    cb1Dg: -9.61,
+    ddg: -0.66,
+    strain: '1.43 kcal/mol (low_strain_pass)',
+    contacts: 'ILE110, VAL261',
+    structuralScore: '0.5603',
+  },
+  {
+    id: 'vcan_01409',
+    label: 'vcan_01409',
+    kind: 'candidate',
+    context: 'GBM #4',
+    cb2Dg: -9.69,
+    cb1Dg: -8.80,
+    ddg: -0.88,
+    strain: '0.00 kcal/mol (low_strain_pass)',
+    contacts: 'ILE110, VAL261',
+    structuralScore: '0.5588',
+  },
+  {
+    id: 'vcan_05933',
+    label: 'vcan_05933',
+    kind: 'candidate',
+    context: 'GBM #5',
+    cb2Dg: -11.50,
+    cb1Dg: -10.98,
+    ddg: -0.52,
+    strain: '0.88 kcal/mol (low_strain_pass)',
+    contacts: 'ILE110',
+    structuralScore: '0.5547',
+  },
+  {
+    id: 'ctrl_6pt0_wi5',
+    label: 'WIN 55,212-2 (6PT0)',
+    kind: 'control',
+    context: 'Native CB2 positive control',
+    cb2Dg: -11.72,
+    cb1Dg: -12.29,
+    ddg: 0.57,
+    strain: 'Crystal pose (1.908 Å redock)',
+    contacts: '6PT0 native agonist pocket',
+    structuralScore: 'Boltz-2 ipTM 0.990 (0.844 Å)',
+    svgPath: '/images/chem-light/wi5.svg',
+  },
+  {
+    id: 'decoy_d_glucose',
+    label: 'D-glucose (decoy)',
+    kind: 'decoy',
+    context: 'Negative specificity decoy',
+    cb2Dg: -5.32,
+    cb1Dg: -5.31,
+    ddg: -0.01,
+    strain: 'Negative control PASS',
+    contacts: 'ΔΔG gap +6.40 kcal/mol vs native',
+    structuralScore: 'Rejected baseline',
+  },
+  {
+    id: 'decoy_urea',
+    label: 'Urea (decoy)',
+    kind: 'decoy',
+    context: 'Negative specificity decoy',
+    cb2Dg: -3.31,
+    cb1Dg: -3.27,
+    ddg: -0.04,
+    strain: 'Negative control PASS',
+    contacts: 'ΔΔG gap +8.41 kcal/mol vs native',
+    structuralScore: 'Rejected baseline',
   },
 ];
 
@@ -69,34 +495,34 @@ export const SPECIMEN_PLATES: SpecimenPlate[] = [
     tag: 'Smoke Shard Benchmark',
     context: 'Natural CB2 terpene · example_shard_0001',
     metric: '-7.841 kcal/mol (Vina 1.2.7)',
-    svgPath: '/images/chem/bcp.svg',
+    svgPath: '/images/chem-light/bcp.svg',
     alt: '2D chemical structure of (E)-beta-caryophyllene rendered with RDKit',
   },
   {
     id: 'wi5',
     name: 'WIN 55,212-2 (WI5)',
     tag: '6PT0 Positive Control',
-    context: 'Cryo-EM reference · MD contact persistence 94.4%',
-    metric: '-11.72 kcal/mol · 0.844 Å Boltz-2',
-    svgPath: '/images/chem/wi5.svg',
+    context: 'Cryo-EM reference · MD persistence 94.4%',
+    metric: '-11.72 kcal/mol · Boltz-2 0.844 Å',
+    svgPath: '/images/chem-light/wi5.svg',
     alt: '2D chemical structure of WIN 55,212-2 rendered with RDKit',
   },
   {
     id: 'vcan_05934',
     name: 'vcan_05934',
     tag: 'Gate 3 CNS Pick · in_silico',
-    context: 'TCGA-GBM · Score 76.23 · Strain 0.08 kcal/mol',
+    context: 'TCGA-GBM · Score 76.23 · Strain 0.08',
     metric: '-11.69 CB2 vs -9.00 CB1 kcal/mol',
-    svgPath: '/images/chem/vcan_05934.svg',
+    svgPath: '/images/chem-light/vcan_05934.svg',
     alt: '2D chemical structure of Gate 3 CNS candidate vcan_05934 rendered with RDKit',
   },
   {
     id: 'vcan_00845',
     name: 'vcan_00845',
     tag: 'Gate 3 Peripheral Pick · in_silico',
-    context: 'TCGA-PAAD / BRCA joint · Score 73.82 · MD RMSD 1.659 Å',
+    context: 'TCGA-PAAD / BRCA joint · Score 73.82',
     metric: '-11.48 CB2 vs -7.34 CB1 kcal/mol',
-    svgPath: '/images/chem/vcan_00845.svg',
+    svgPath: '/images/chem-light/vcan_00845.svg',
     alt: '2D chemical structure of Gate 3 peripheral candidate vcan_00845 rendered with RDKit',
   },
 ];
@@ -226,118 +652,3 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     ],
   },
 ];
-
-export interface ShardManifestInfo {
-  file: string;
-  shardId: string;
-  engine: 'auto_dock_vina' | 'boltz2_mit' | 'open_mm_sage';
-  track: string;
-  tasks: number;
-  runtime: string;
-}
-
-export const SHARD_MANIFESTS: ShardManifestInfo[] = [
-  {
-    file: 'example_shard.json',
-    shardId: 'example_shard_0001',
-    engine: 'auto_dock_vina',
-    track: 'CPU Smoke Test (6PT0 + β-caryophyllene)',
-    tasks: 1,
-    runtime: '~2 sec',
-  },
-  {
-    file: 'phase5_vina_CNR2_active_agonist.json',
-    shardId: 'CNR2_active_agonist',
-    engine: 'auto_dock_vina',
-    track: 'CPU Vina (CB2 Active, PDB 6PT0)',
-    tasks: 60,
-    runtime: '~1–15 min',
-  },
-  {
-    file: 'phase5_vina_CNR2_inactive_antagonist.json',
-    shardId: 'CNR2_inactive_antagonist',
-    engine: 'auto_dock_vina',
-    track: 'CPU Vina (CB2 Inactive, PDB 5ZTY)',
-    tasks: 60,
-    runtime: '~1–15 min',
-  },
-  {
-    file: 'phase5_vina_CNR1_active_agonist.json',
-    shardId: 'CNR1_active_agonist',
-    engine: 'auto_dock_vina',
-    track: 'CPU Vina (CB1 Active, PDB 5XRA)',
-    tasks: 60,
-    runtime: '~1–15 min',
-  },
-  {
-    file: 'phase5_vina_CNR1_inactive_antagonist.json',
-    shardId: 'CNR1_inactive_antagonist',
-    engine: 'auto_dock_vina',
-    track: 'CPU Vina (CB1 Inactive, PDB 5TGZ)',
-    tasks: 60,
-    runtime: '~1–15 min',
-  },
-  {
-    file: 'phase5_vina_GPR55_active_agonist.json',
-    shardId: 'GPR55_active_agonist',
-    engine: 'auto_dock_vina',
-    track: 'CPU Vina (GPR55 Active, PDB 9GE2)',
-    tasks: 60,
-    runtime: '~1–15 min',
-  },
-  {
-    file: 'phase5_boltz2_all46.json',
-    shardId: 'phase5_boltz2_all46',
-    engine: 'boltz2_mit',
-    track: 'GPU Co-Folding (Colab / Kaggle)',
-    tasks: 138,
-    runtime: '~15–30 min',
-  },
-  {
-    file: 'phase5_openmm_popc.json',
-    shardId: 'phase5_openmm_popc',
-    engine: 'open_mm_sage',
-    track: 'GPU Membrane MD (Colab / Kaggle)',
-    tasks: 30,
-    runtime: '~15–30 min',
-  },
-];
-
-export const OS_COMMANDS = {
-  macos: {
-    label: 'macOS (Apple Silicon / Intel)',
-    verify: `shasum -a 256 -c SHA-256SUMS --ignore-missing
-tar -xzf cannabis-onc-launch-kit-2026-12-12-aarch64-apple-darwin.tar.gz`,
-    run: `git clone --depth 1 https://github.com/jkbennitt/cannabinoid-oncology-research.git
-cd cannabinoid-oncology-research
-./cannabis-onc shard doctor
-./cannabis-onc shard run \\
-  --manifest data/manifests/shards/example_shard.json \\
-  --output-dir data/submissions/shards/example_shard_0001/$(date -u +%Y%m%d)_YOURHANDLE_cpu`,
-    submit: `./cannabis-onc verify-shard-results \\
-  --bundle data/submissions/shards/example_shard_0001/$(date -u +%Y%m%d)_YOURHANDLE_cpu/result_bundle.json`,
-  },
-  linux: {
-    label: 'Linux (Static musl x86_64 / aarch64)',
-    verify: `sha256sum -c SHA-256SUMS --ignore-missing
-tar -xzf cannabis-onc-launch-kit-2026-12-12-x86_64-unknown-linux-musl.tar.gz`,
-    run: `git clone --depth 1 https://github.com/jkbennitt/cannabinoid-oncology-research.git
-cd cannabinoid-oncology-research
-./cannabis-onc shard doctor
-./cannabis-onc shard run \\
-  --manifest data/manifests/shards/example_shard.json \\
-  --output-dir data/submissions/shards/example_shard_0001/$(date -u +%Y%m%d)_YOURHANDLE_cpu`,
-    submit: `./cannabis-onc verify-shard-results \\
-  --bundle data/submissions/shards/example_shard_0001/$(date -u +%Y%m%d)_YOURHANDLE_cpu/result_bundle.json`,
-  },
-  windows: {
-    label: 'Windows (x86_64 PowerShell)',
-    verify: `(Get-FileHash .\\cannabis-onc-launch-kit-2026-12-12-x86_64-pc-windows-msvc.zip -Algorithm SHA256).Hash.ToLower()
-Expand-Archive .\\cannabis-onc-launch-kit-2026-12-12-x86_64-pc-windows-msvc.zip -DestinationPath .\\cannabis-onc-bin`,
-    run: `git clone --depth 1 https://github.com/jkbennitt/cannabinoid-oncology-research.git
-cd cannabinoid-oncology-research
-.\\cannabis-onc.exe shard doctor
-.\\cannabis-onc.exe shard run --manifest data\\manifests\\shards\\example_shard.json --output-dir data\\submissions\\shards\\example_shard_0001\\YOURDATE_YOURHANDLE_cpu`,
-    submit: `.\\cannabis-onc.exe verify-shard-results --bundle data\\submissions\\shards\\example_shard_0001\\YOURDATE_YOURHANDLE_cpu\\result_bundle.json`,
-  },
-} as const;

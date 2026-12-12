@@ -2,37 +2,32 @@
 
 @layer base {
   :root {
-    --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
-    color-scheme: dark;
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    color-scheme: light;
   }
 
   html {
-    background-color: #070709;
-    color: #f4f1ea;
+    background-color: #f5f4ef;
+    color: #111214;
     font-family: var(--font-sans);
     overflow-x: clip;
     scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
   }
 
   body {
-    background-color: #070709;
-    color: #b7b4ac;
+    background-color: #f5f4ef;
+    color: #2c2f36;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  h1, h2 {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    letter-spacing: -0.02em;
-  }
-
-  h3, h4 {
+  h1, h2, h3, h4 {
     font-family: var(--font-sans);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.025em;
   }
 
   code, pre, .font-mono {
@@ -40,14 +35,8 @@
   }
 }
 
-.font-serif-display {
+.font-journal-serif {
   font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
-.hairline {
-  border-color: rgba(244, 241, 234, 0.11);
 }
 
 .tabular-nums {
@@ -57,6 +46,15 @@
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  #optical-scroll-track {
+    min-height: 0 !important;
+  }
+
+  #optical-sticky-frame {
+    position: static !important;
+    height: auto !important;
   }
 
   *,
