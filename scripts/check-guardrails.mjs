@@ -73,6 +73,33 @@ for (const file of jsFiles) {
   }
 }
 
+for (const wasmFile of wasmFiles) {
+  const buf = fs.readFileSync(path.join(astroDir, wasmFile));
+  if (buf.includes('.scratch')) {
+    console.error(`Guardrail violation: local .scratch path embedded in ${wasmFile}`);
+    process.exit(1);
+  }
+}
+
+for (const reqFile of [
+  'LICENSE',
+  'NOTICE',
+  path.join('LICENSES', 'index.html'),
+  '404.html',
+  'robots.txt',
+  'sitemap.xml',
+]) {
+  if (!fs.existsSync(path.join(distDir, reqFile))) {
+    console.error(`Guardrail violation: missing required static asset dist/${reqFile}`);
+    process.exit(1);
+  }
+}
+
+if (!/<link[^>]+rel=["']canonical["']/i.test(html) || !/<meta[^>]+property=["']og:image["']/i.test(html)) {
+  console.error('Guardrail violation: missing canonical link or og:image in dist/index.html.');
+  process.exit(1);
+}
+
 console.log(
   `GUARDRAILS_OK wasm=${wasmFiles.join(',')} html_bytes=${html.length} js_bundles=${jsFiles.length}`,
 );

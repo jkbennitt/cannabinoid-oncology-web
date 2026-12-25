@@ -58,8 +58,8 @@ export const HERO_LIGANDS: HeroLigand[] = [
     id: 'bcp',
     receptors: ['cb2'],
     label: 'β-Caryophyllene',
-    subtitle: 'Smoke shard pose (example_shard_0001 · cb2_bcp_001)',
-    metric: '-7.841 kcal/mol (AutoDock Vina 1.2.7, seed 42)',
+    subtitle: 'Known CB2 agonist (Gertsch et al. 2008, PNAS) · example_shard_0001',
+    metric: '-7.841 kcal/mol (in_silico smoke test · single Vina 1.2.7 run, seed 42)',
     svgPath: '/images/chem/bcp.svg',
   },
   {
@@ -82,7 +82,7 @@ export const HERO_LIGANDS: HeroLigand[] = [
     id: 'vcan_05934',
     receptors: ['cb2', 'cb1'],
     label: 'vcan_05934',
-    subtitle: 'Gate 3 CNS lead (TCGA-GBM) · docked in CB2 vs CB1',
+    subtitle: 'Gate 3 CNS virtual analogue (TCGA-GBM) · virtual, unsynthesized — no experimental activity measured',
     metric: '-11.69 kcal/mol CB2 vs -9.00 kcal/mol CB1 (ΔΔG -2.69)',
     svgPath: '/images/chem/vcan_05934.svg',
   },
@@ -283,6 +283,7 @@ export interface ScatterPoint {
   label: string;
   kind: 'gate3_pick' | 'candidate' | 'control' | 'decoy';
   context: string;
+  virtualNote?: string;
   cb2Dg: number;
   cb1Dg: number;
   ddg: number;
@@ -298,6 +299,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_05934',
     kind: 'gate3_pick',
     context: 'Gate 3 CNS Pick (TCGA-GBM)',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -11.69,
     cb1Dg: -9.00,
     ddg: -2.69,
@@ -311,6 +313,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_00845',
     kind: 'gate3_pick',
     context: 'Gate 3 Peripheral Pick (PAAD + BRCA)',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -11.48,
     cb1Dg: -7.34,
     ddg: -4.14,
@@ -324,6 +327,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_01482',
     kind: 'candidate',
     context: 'BRCA #1, PAAD #1 (Gate 3 C3 fail)',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -11.52,
     cb1Dg: -8.74,
     ddg: -2.78,
@@ -336,6 +340,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_01315',
     kind: 'candidate',
     context: 'BRCA #3, PAAD #3',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -11.96,
     cb1Dg: -10.98,
     ddg: -0.98,
@@ -348,6 +353,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_02677',
     kind: 'candidate',
     context: 'BRCA #4, PAAD #4',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -11.36,
     cb1Dg: -9.27,
     ddg: -2.09,
@@ -360,6 +366,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_02940',
     kind: 'candidate',
     context: 'BRCA #5, PAAD #5',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -10.68,
     cb1Dg: -9.83,
     ddg: -0.85,
@@ -372,6 +379,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_04045',
     kind: 'candidate',
     context: 'BRCA #6, PAAD #6',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -9.87,
     cb1Dg: -7.26,
     ddg: -2.61,
@@ -384,6 +392,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_05897',
     kind: 'candidate',
     context: 'BRCA #7, PAAD #7',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -10.27,
     cb1Dg: -9.39,
     ddg: -0.88,
@@ -396,6 +405,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_02660',
     kind: 'candidate',
     context: 'GBM #2 (Gate 3 eligible #3)',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -10.20,
     cb1Dg: -10.12,
     ddg: -0.08,
@@ -408,6 +418,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_00624',
     kind: 'candidate',
     context: 'GBM #3',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -10.26,
     cb1Dg: -9.61,
     ddg: -0.66,
@@ -420,6 +431,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_01409',
     kind: 'candidate',
     context: 'GBM #4',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -9.69,
     cb1Dg: -8.80,
     ddg: -0.88,
@@ -432,6 +444,7 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     label: 'vcan_05933',
     kind: 'candidate',
     context: 'GBM #5',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     cb2Dg: -11.50,
     cb1Dg: -10.98,
     ddg: -0.52,
@@ -445,10 +458,10 @@ export const SELECTIVITY_POINTS: ScatterPoint[] = [
     kind: 'control',
     context: 'Native CB2 positive control',
     cb2Dg: -11.72,
-    cb1Dg: -12.29,
-    ddg: 0.57,
-    strain: 'Crystal pose (1.908 Å redock)',
-    contacts: '6PT0 native agonist pocket',
+    cb1Dg: -8.74,
+    ddg: -2.98,
+    strain: 'Crystal pose (1.908 Å CB2 redock)',
+    contacts: '6PT0 native agonist pocket (5XRA CB1 docked -8.736 kcal/mol)',
     structuralScore: 'Boltz-2 ipTM 0.990 (0.844 Å)',
     svgPath: '/images/chem-light/wi5.svg',
   },
@@ -483,6 +496,7 @@ export interface SpecimenPlate {
   name: string;
   tag: string;
   context: string;
+  virtualNote?: string;
   metric: string;
   svgPath: string;
   alt: string;
@@ -492,18 +506,18 @@ export const SPECIMEN_PLATES: SpecimenPlate[] = [
   {
     id: 'bcp',
     name: '(E)-β-Caryophyllene',
-    tag: 'Smoke Shard Benchmark',
-    context: 'Natural CB2 terpene · example_shard_0001',
-    metric: '-7.841 kcal/mol (Vina 1.2.7)',
+    tag: 'In_Silico Smoke Test · example_shard_0001',
+    context: 'Known dietary CB2 agonist (Gertsch et al. 2008, PNAS) · in_silico smoke test',
+    metric: '-7.841 kcal/mol (in_silico smoke test, single Vina 1.2.7 run)',
     svgPath: '/images/chem-light/bcp.svg',
     alt: '2D chemical structure of (E)-beta-caryophyllene rendered with RDKit',
   },
   {
     id: 'wi5',
     name: 'WIN 55,212-2 (WI5)',
-    tag: '6PT0 Positive Control',
-    context: 'Cryo-EM reference · MD persistence 94.4%',
-    metric: '-11.72 kcal/mol · Boltz-2 0.844 Å',
+    tag: '6PT0 Positive Control · in_silico',
+    context: 'Cryo-EM reference · 94.4% contact persistence (500 ps implicit-solvent MD)',
+    metric: '-11.72 CB2 vs -8.74 CB1 kcal/mol · Boltz-2 0.844 Å',
     svgPath: '/images/chem-light/wi5.svg',
     alt: '2D chemical structure of WIN 55,212-2 rendered with RDKit',
   },
@@ -512,18 +526,20 @@ export const SPECIMEN_PLATES: SpecimenPlate[] = [
     name: 'vcan_05934',
     tag: 'Gate 3 CNS Pick · in_silico',
     context: 'TCGA-GBM · Score 76.23 · Strain 0.08',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     metric: '-11.69 CB2 vs -9.00 CB1 kcal/mol',
     svgPath: '/images/chem-light/vcan_05934.svg',
-    alt: '2D chemical structure of Gate 3 CNS candidate vcan_05934 rendered with RDKit',
+    alt: '2D chemical structure of virtual, unsynthesized Gate 3 CNS analogue vcan_05934 rendered with RDKit',
   },
   {
     id: 'vcan_00845',
     name: 'vcan_00845',
     tag: 'Gate 3 Peripheral Pick · in_silico',
     context: 'TCGA-PAAD / BRCA joint · Score 73.82',
+    virtualNote: 'Virtual, unsynthesized — no experimental activity measured.',
     metric: '-11.48 CB2 vs -7.34 CB1 kcal/mol',
     svgPath: '/images/chem-light/vcan_00845.svg',
-    alt: '2D chemical structure of Gate 3 peripheral candidate vcan_00845 rendered with RDKit',
+    alt: '2D chemical structure of virtual, unsynthesized Gate 3 peripheral analogue vcan_00845 rendered with RDKit',
   },
 ];
 
@@ -553,13 +569,13 @@ export const PIPELINE_STEPS: PipelineStep[] = [
   {
     kind: 'phase',
     code: 'Phase 2',
-    title: '16-Gene Target, GTEx/HPA & TCGA/DepMap Mapping',
+    title: '17-Gene Target, GTEx/HPA & TCGA/DepMap Mapping',
     tier: 'in_silico / public omics',
     summary:
-      'Quantified tumor vs. matched-normal expression and cell-line dependencies across 16 standardized cannabinoid receptors, channels, enzymes, and oncology DDI transporters/CYPs.',
+      'Quantified tumor vs. matched-normal expression and cell-line dependencies across 17 standardized targets (10 receptors/channels and 7 enzymes, transporters, and CYPs).',
     facts: [
-      'Receptors & channels: CNR1, CNR2, GPR55, GPR18, GPR119, TRPV1, TRPV2, TRPA1, TRPM8, PPARG',
-      'Enzymes, transporters & CYPs: FAAH, MGLL, ABCB1, ABCG2, CYP2C9, CYP2C19, CYP3A4',
+      '10 receptors & channels: CNR1, CNR2, GPR55, GPR18, GPR119, TRPV1, TRPV2, TRPA1, TRPM8, PPARG',
+      '7 enzymes, transporters & CYPs: FAAH, MGLL, ABCB1, ABCG2, CYP2C9, CYP2C19, CYP3A4',
     ],
   },
   {
@@ -584,7 +600,7 @@ export const PIPELINE_STEPS: PipelineStep[] = [
       'Curated stereochemically explicit SMILES and chiral InChIKeys across neutral phytocannabinoids, acidic precursors (THCA-A, CBDA, CBGA), active human Phase I metabolites (11-OH-Δ9-THC, 7-OH-CBD), terpenes, cannflavins, and ChEMBL CB2/CB1 congeneric series.',
     facts: [
       '31 named library compounds normalized to nM with pH 7.4 ionization',
-      '2,113 paired ChEMBL CB2/CB1 compounds across 14 selective scaffolds',
+      '2,113 paired ChEMBL CB2/CB1 compounds; separately 766 CB2-selective compounds (Ki <= 1 µM, >= 10× vs CB1) across 14 scaffolds (n >= 15)',
     ],
   },
   {
@@ -598,7 +614,7 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     facts: [
       '6/6 curated tumor cellular IC50 assays (14.6–26.7 µM) rejected as high-µM artifacts',
       '14 named leads + 3 reference probes advance; 48/50 top ChEMBL series pass (18 with CNS MPO >= 4.0)',
-      '22 dossier references audited (21 exact metadata matches; 48/96 claims verified against OA PDFs)',
+      '22 dossier references audited (21 exact metadata matches, 1 minor venue-label inconsistency; 48/96 claims SUPPORTED against OA PDFs, 48/96 NO_FULLTEXT — unchecked, not refuted)',
     ],
   },
   {
@@ -623,19 +639,20 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     facts: [
       '3 non-conserved CB2 pocket selectivity drivers: I110 (L193/L96), L182 (I267/N171), V261 (L359/V242)',
       '5/5 crystal redocking controls PASS (0.40–1.91 Å) & 10/10 negative decoys PASS (+5.59 to +9.02 kcal/mol)',
-      'Boltz-2 controls: CB2 WIN 55,212-2 0.844 Å (ipTM 0.990); GPR55 kept at weight 0.0; 6/6 MD trajectories 0.88–1.70 Å RMSD',
+      'Boltz-2 controls: CB2 WIN 55,212-2 0.844 Å (ipTM 0.990); GPR55 kept at weight 0.0; 6/6 MD trajectories 0.88–1.70 Å RMSD (500 ps production in OBC2 implicit solvent)',
     ],
   },
   {
     kind: 'gate',
     code: 'Gate 3',
-    title: 'Oncology Safety, ICI Caution & Synthesizability',
+    title: 'In Silico Liability Flags, ICI Caution & Synthesizability',
     status: 'passed_maintainer_approved · 2026-12-11',
     tier: 'in_silico hypothesis selection',
     summary:
-      'Combined structural stability, sigmoid-calibrated CYP/efflux ML (21,095 ChEMBL rows), 25 PubMed/CrossRef-verified ICI citations, and 15/15 RDKit ReactionFromSmarts route validations to shortlist candidates for wet-lab assays.',
+      'Combined structural stability, sigmoid-calibrated CYP/transporter-inhibition ML liability flags (21,095 ChEMBL rows; not measured safety), 25 PubMed/CrossRef-verified ICI citations, and 15/15 RDKit ReactionFromSmarts route validations to shortlist virtual leads for wet-lab assays.',
     facts: [
-      '3/15 strictly eligible: CNS vcan_05934 (TCGA-GBM) & Peripheral vcan_00845 (TCGA-PAAD + TCGA-BRCA jointly)',
+      '3/15 strictly eligible virtual analogues: CNS vcan_05934 (TCGA-GBM) & Peripheral vcan_00845 (TCGA-PAAD + TCGA-BRCA) — both virtual, unsynthesized, with no experimental activity measured',
+      'Applicability-domain caveats: vcan_05934 has 2/5 endpoints out-of-domain; vcan_00845 has 3/5 out-of-domain plus high_ici_blunting_caution = 0.6964',
       'Mandatory Phase 6 entry gate: CB2 cAMP/β-arrestin2 polarity + recombinant CYP3A4/2C9/2C19 & MDR1/BCRP efflux before any biological/ICI arm',
     ],
   },
@@ -643,11 +660,12 @@ export const PIPELINE_STEPS: PipelineStep[] = [
     kind: 'phase',
     code: 'Phase 6',
     title: 'Citation-Audited Wet-Lab Dossiers & Open Benchmark Release',
-    tier: 'preclinical collaboration',
+    status: 'planned — not started',
+    tier: 'preclinical collaboration (planned)',
     summary:
-      'Publishes concise Preclinical Validation Briefs specifying exact cell lines, matched non-malignant controls, antagonist/CRISPR-KO controls, commercial benchmarks (Sch-336, HU-308/JWH-133), and reusable SKILL.md workflows.',
+      'Planned — not started (no Phase 6 steps are executed in PROGRESS.json). Will publish concise Preclinical Validation Briefs specifying exact cell lines, matched non-malignant controls, antagonist/CRISPR-KO controls, commercial benchmarks (Sch-336, HU-308/JWH-133), and reusable SKILL.md workflows.',
     facts: [
-      'All outputs remain preclinical hypotheses prioritizing wet-lab falsification',
+      'Planned outputs remain preclinical hypotheses prioritizing wet-lab falsification',
       'Volunteer compute continues expanding Phase 5 docking, Boltz-2, and OpenMM POPC shards',
     ],
   },

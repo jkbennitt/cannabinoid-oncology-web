@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "build:wasm": "bash scripts/build-wasm.sh",
-    "build:web": "astro build",
+    "build:web": "astro build && node scripts/copy-legal-assets.mjs",
     "build": "npm run build:wasm && npm run build:web",
     "preview": "astro preview",
     "check:guardrails": "node scripts/check-guardrails.mjs",
